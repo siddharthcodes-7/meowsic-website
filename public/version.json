@@ -1,11 +1,11 @@
 {
-  "versionCode": 3,
-  "versionName": "3.0.0",
-  "changelog": "Liquid Glass UI, new prismatic Music Note icon, 3 switchable Now Playing themes, 4-layer caching, and smooth 320ms tab transitions.",
+  "versionCode": 4,
+  "versionName": "3.0.1",
+  "changelog": "Fixed Library playlist grid not saving after restart, moved Updates to the top of Settings, added siddharth-dev footer, and updated the Lyrics icon across all players.",
   "apkUrl": "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-debug.apk",
   "forceUpdate": false,
   "announcement": {
-    "enabled": true,
+    "enabled": false,
     "id": "thank-you-v3",
     "title": "Hi Users, Thank You!",
     "message": "Thank you so much for using Meowsic and supporting the app. More exciting updates and features are on the way — enjoy the music!",
