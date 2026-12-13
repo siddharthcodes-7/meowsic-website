@@ -6,10 +6,10 @@
   "forceUpdate": false,
   "announcement": {
     "enabled": true,
-    "id": "test-popup-1",
-    "title": "Hey from Meowsic",
-    "message": "In-app announcements from Vercel are live!",
-    "buttonText": "Got it",
+    "id": "thank-you-v3",
+    "title": "Hi Users, Thank You!",
+    "message": "Thank you so much for using Meowsic and supporting the app. More exciting updates and features are on the way — enjoy the music!",
+    "buttonText": "Thank You",
     "actionUrl": ""
   }
 }
