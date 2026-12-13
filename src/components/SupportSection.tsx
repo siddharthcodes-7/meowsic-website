@@ -3,8 +3,7 @@
 import React from "react";
 import { Coffee } from "lucide-react";
 
-// TODO: Replace with your exact Buy Me a Coffee URL
-const BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/suryasiddharth";
+import Link from "next/link";
 
 export default function SupportSection() {
   return (
@@ -50,15 +49,12 @@ export default function SupportSection() {
           </p>
 
           {/* Primary High-Contrast CTA */}
-          <a
-            href={BUY_ME_A_COFFEE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link href="/support"
             className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#FFDD00] text-black font-semibold text-sm sm:text-base tracking-tight hover:bg-[#FFE64D] active:scale-95 transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_8px_28px_rgba(255,221,0,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDD00]"
           >
             <Coffee className="w-4 h-4 stroke-[2.2]" />
             <span>Buy Me a Coffee</span>
-          </a>
+          </Link>
 
           {/* Dividerless Creator Signature Pill */}
           <div className="mt-6 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1]">

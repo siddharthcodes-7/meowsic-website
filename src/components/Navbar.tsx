@@ -74,7 +74,7 @@ export default function Navbar({ initialVersion = FALLBACK_VERSION }: NavbarProp
             Showcase
           </Link>
           <Link
-            href="#support"
+            href="/support"
             className="hover:text-[#F5F5F7] transition-colors tracking-tight py-1 focus-visible:outline-none focus-visible:text-white"
           >
             Support
@@ -90,7 +90,7 @@ export default function Navbar({ initialVersion = FALLBACK_VERSION }: NavbarProp
         {/* Right: Quick Support Icon (mobile) + High-Contrast Pill Action */}
         <div className="flex items-center gap-2">
           <Link
-            href="#support"
+            href="/support"
             aria-label="Buy Me a Coffee Support"
             className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.12] text-[#FFDD00] hover:bg-white/[0.12] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDD00]"
           >

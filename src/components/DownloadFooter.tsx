@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { Download, Smartphone, ShieldCheck, AudioLines, Layers, Zap } from "lucide-react";
 import {
@@ -142,12 +143,12 @@ export default function DownloadFooter({ initialVersion = FALLBACK_VERSION }: Do
           >
             Download
           </a>
-          <a
-            href="#support"
+          <Link
+            href="/support"
             className="text-[#8E8E93] hover:text-[#FFDD00] transition-colors py-1 focus-visible:outline-none focus-visible:text-[#FFDD00]"
           >
             Buy Me a Coffee
-          </a>
+          </Link>
           <a
             href="https://github.com/siddharthcodes-7/meowsic"
             target="_blank"
