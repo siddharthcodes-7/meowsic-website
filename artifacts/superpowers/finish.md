@@ -1,9 +1,10 @@
-# Footer GitHub Link & Release Push — Finish Summary
+# Fix Vercel `nextFontGoogleFontLoader` Build Crash — Finish Summary
 
-## Updates
-- Updated footer GitHub link in `src/components/DownloadFooter.tsx` to `https://github.com/siddharthcodes-7/meowsic` (confirmed zero other generic `https://github.com` links in `src/`).
-- Kept `SupportSection.tsx` `BUY_ME_A_COFFEE_URL` untouched per instructions.
+## Changes
+- Updated `src/app/layout.tsx`: removed `next/font/google`, added Google Fonts `<link>` tags in `<head>`.
+- Updated `src/app/globals.css`: defined `--font-heading` (`"Plus Jakarta Sans"`) and `--font-body` (`"Inter"`) in `:root`.
 
-## Verification & Push
-- `cmd /c npm run build` (in `C:\Users\surya\Pictures\meowsic website`): Executed after final edit.
-- Staged, committed (`Update footer GitHub link and v3.0.0 release config`), and pushed to `origin/main`.
+## Verification
+- Confirmed zero remaining `next/font` imports across `src/`.
+- Executed clean `cmd /c npm run build` (after clearing `.next`).
+- Committed and pushed to `origin/main`.

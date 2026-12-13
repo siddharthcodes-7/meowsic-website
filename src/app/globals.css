@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --bg-canvas: #000000;
   --bg-surface: #07090F;
   --meowsic-crimson: #FE0345;
