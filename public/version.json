@@ -5,11 +5,11 @@
   "apkUrl": "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-debug.apk",
   "forceUpdate": false,
   "announcement": {
-    "enabled": true,
-    "id": "thanks-downloading-1",
-    "title": "Thanks for Downloading!",
-    "message": "Thank you for downloading Meowsic v3.0.1! Enjoy the new updates and smooth listening experience.",
-    "buttonText": "Enjoy Music",
+    "enabled": false,
+    "id": "thank-you-v3",
+    "title": "Hi Users, Thank You!",
+    "message": "Thank you so much for using Meowsic and supporting the app. More exciting updates and features are on the way — enjoy the music!",
+    "buttonText": "Thank You",
     "actionUrl": ""
   }
 }
