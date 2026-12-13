@@ -110,7 +110,7 @@ export default function DownloadFooter({ initialVersion = FALLBACK_VERSION }: Do
       </div>
 
       {/* Single-Row Minimal Footer */}
-      <div className="border-t border-white/[0.08] py-8 px-6 max-w-[1120px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8E8E93]">
+      <div className="border-t border-white/[0.08] py-8 px-6 max-w-[1120px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#8E8E93]">
         {/* Brand & Squircle Mark */}
         <div className="flex items-center gap-2.5">
           <span className="relative w-5 h-5 aspect-square rounded-[22%] overflow-hidden border border-white/20 bg-[#060C18] shrink-0">
@@ -126,18 +126,30 @@ export default function DownloadFooter({ initialVersion = FALLBACK_VERSION }: Do
           <span className="font-heading font-medium text-white tracking-display">
             Meowsic
           </span>
-          <span className="text-[#8E8E93]">© 2026</span>
+          <span className="text-[#8E8E93]">© 2026 Meowsic</span>
         </div>
 
-        {/* Tagline */}
-        <p className="text-center font-normal text-[#8E8E93]">
-          Designed for weightless sound and Liquid Glass clarity.
+        {/* Developer Credit */}
+        <p className="text-center font-medium text-[#F5F5F7]/90 tracking-tight">
+          Built by Surya Siddharth - DEV
         </p>
 
-        {/* Source Code Link */}
-        <div className="flex items-center gap-4 text-xs">
+        {/* Quick Links: Download, Buy Me a Coffee, GitHub */}
+        <div className="flex flex-wrap items-center justify-center gap-5 text-xs">
           <a
-            href="https://github.com"
+            href="#download"
+            className="text-[#8E8E93] hover:text-white transition-colors py-1 focus-visible:outline-none focus-visible:text-white"
+          >
+            Download
+          </a>
+          <a
+            href="#support"
+            className="text-[#8E8E93] hover:text-[#FFDD00] transition-colors py-1 focus-visible:outline-none focus-visible:text-[#FFDD00]"
+          >
+            Buy Me a Coffee
+          </a>
+          <a
+            href="https://github.com/siddharthcodes-7/meowsic"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-[#8E8E93] hover:text-white transition-colors py-1 focus-visible:outline-none focus-visible:text-white"
@@ -153,7 +165,7 @@ export default function DownloadFooter({ initialVersion = FALLBACK_VERSION }: Do
                 d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
               />
             </svg>
-            <span>Source Code</span>
+            <span>GitHub</span>
           </a>
         </div>
       </div>

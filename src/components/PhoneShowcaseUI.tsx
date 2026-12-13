@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   Download,
@@ -13,7 +14,6 @@ import {
   MessageSquareQuote,
   Mic,
   MoreVertical,
-  Music2,
   Pause,
   Play,
   Plus,
@@ -29,9 +29,13 @@ import {
   Users,
   Volume1,
   Volume2,
+  Wifi,
   X,
-  Check,
 } from "lucide-react";
+import MockAlbumArt, {
+  PlaylistCollage2x2,
+  type ArtVariant,
+} from "./MockAlbumArt";
 
 export type PhoneTab = "home" | "search" | "library";
 export type NowPlayingTheme = "glass" | "ambient" | "amoled";
@@ -45,78 +49,79 @@ export type ScreenKey =
 
 export interface ShowcaseTrack {
   id: string;
+  art: ArtVariant;
   title: string;
   artist: string;
   durationSec: number;
   downloaded: boolean;
   palette: [string, string, string];
   accent: string;
-  tag?: string;
 }
 
 const TRACKS: ShowcaseTrack[] = [
   {
     id: "asalayavale",
+    art: "asalayavale",
     title: 'Asalayavale (From "Khalifa")',
     artist: "Jakes Bejoy",
     durationSec: 302,
     downloaded: true,
     palette: ["#0E7490", "#D97706", "#9F1239"],
     accent: "#7A4434",
-    tag: "KHALIFA",
   },
   {
     id: "veera",
+    art: "veera",
     title: 'Veera Veera (From "O.M")',
     artist: "Sai Abhyankkar, Ritesh G Rao",
     durationSec: 252,
     downloaded: true,
     palette: ["#991B1B", "#450A0A", "#18181B"],
     accent: "#5C1919",
-    tag: "O.M",
   },
   {
     id: "bindaas",
+    art: "bindaas",
     title: 'Bindaas (From "Jailer 2")',
     artist: "Deepthi Suresh, Anirudh",
     durationSec: 215,
     downloaded: false,
     palette: ["#B45309", "#7C2D12", "#292524"],
     accent: "#6B3418",
-    tag: "JAILER 2",
   },
   {
     id: "yeshanagula",
+    art: "yeshanagula",
     title: 'Yeshanagula (From "The Paradise")',
     artist: "Anirudh Ravichander",
     durationSec: 228,
     downloaded: true,
     palette: ["#BE123C", "#854D0E", "#1E1B4B"],
     accent: "#6E2335",
-    tag: "PARADISE",
   },
   {
     id: "qaafirana",
+    art: "qaafirana",
     title: "Qaafirana",
     artist: "Arijit Singh",
     durationSec: 342,
     downloaded: true,
     palette: ["#4338CA", "#7C3AED", "#1E1B4B"],
     accent: "#392F75",
-    tag: "KEDARNATH",
   },
   {
     id: "namo",
+    art: "namo",
     title: "Namo Namo",
     artist: "Amit Trivedi",
     durationSec: 322,
     downloaded: false,
     palette: ["#1D4ED8", "#0EA5E9", "#172554"],
     accent: "#1B3F7A",
-    tag: "HIMALAYA",
   },
   {
     id: "nazar",
+    art: "nazar",
     title: "Nazar Lagi",
     artist: "Goldie Sohel",
     durationSec: 234,
@@ -126,6 +131,7 @@ const TRACKS: ShowcaseTrack[] = [
   },
   {
     id: "annakiliye",
+    art: "annakiliye",
     title: "Annakiliye",
     artist: "Smith Asher",
     durationSec: 245,
@@ -136,60 +142,57 @@ const TRACKS: ShowcaseTrack[] = [
 ];
 
 const CATEGORIES = [
-  { title: "Chill & Relax", bg: "#007A61", sub: "Coffee Blend", accent: "#054F3E" },
-  { title: "On The Road", bg: "#1B55DF", sub: "Drive Mix", accent: "#17307A" },
-  { title: "Pure Energy", bg: "#B45309", sub: "High Tempo", accent: "#7C2D12" },
-  { title: "Feel Good", bg: "#926000", sub: "Sunlit Hits", accent: "#6B4400" },
+  { title: "Chill & Relax", bg: "#007A61", art: "qaafirana" as ArtVariant },
+  { title: "On The Road", bg: "#1B55DF", art: "namo" as ArtVariant },
+  { title: "Pure Energy", bg: "#B45309", art: "bindaas" as ArtVariant },
+  { title: "Feel Good", bg: "#926000", art: "asalayavale" as ArtVariant },
 ] as const;
 
-const PLAYLISTS = [
-  { name: "My Mix", count: 11, indices: [0, 1, 3, 4] },
-  { name: "English", count: 6, indices: [4, 5, 7, 2] },
-  { name: "Tamil Hits", count: 4, indices: [1, 2, 3, 0] },
-  { name: "Late Night Vibes", count: 100, indices: [4, 6, 7, 5] },
-  { name: "Tamil Classics", count: 18, indices: [0, 3, 1, 7] },
-] as const;
+const PLAYLISTS: {
+  name: string;
+  count: number;
+  variants: readonly [ArtVariant, ArtVariant, ArtVariant, ArtVariant];
+  firstIndex: number;
+}[] = [
+  {
+    name: "My muzic",
+    count: 11,
+    variants: ["asalayavale", "veera", "yeshanagula", "qaafirana"],
+    firstIndex: 0,
+  },
+  {
+    name: "English",
+    count: 6,
+    variants: ["qaafirana", "namo", "annakiliye", "bindaas"],
+    firstIndex: 4,
+  },
+  {
+    name: "Tamil hits",
+    count: 4,
+    variants: ["veera", "bindaas", "yeshanagula", "asalayavale"],
+    firstIndex: 1,
+  },
+  {
+    name: "Late Night Vibes",
+    count: 100,
+    variants: ["qaafirana", "nazar", "annakiliye", "namo"],
+    firstIndex: 4,
+  },
+  {
+    name: "Tamil Classics",
+    count: 18,
+    variants: ["asalayavale", "yeshanagula", "veera", "annakiliye"],
+    firstIndex: 0,
+  },
+];
+
+const FLOATING_GLASS_PILL =
+  "bg-[rgba(12,14,20,0.62)] backdrop-blur-2xl backdrop-saturate-[190%] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_30px_rgba(0,0,0,0.65)]";
 
 function formatClock(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function CoverArt({
-  track,
-  sizeClass = "w-11 h-11 rounded-lg",
-  showBadge = false,
-}: {
-  track: ShowcaseTrack;
-  sizeClass?: string;
-  showBadge?: boolean;
-}) {
-  const [c1, c2, c3] = track.palette;
-  return (
-    <div
-      className={`relative overflow-hidden shrink-0 select-none border border-white/[0.12] ${sizeClass}`}
-      style={{
-        background: `radial-gradient(110% 110% at 18% 18%, ${c1} 0%, ${c2} 52%, ${c3} 100%)`,
-      }}
-    >
-      <div
-        className="absolute inset-0 opacity-45"
-        style={{
-          background:
-            "radial-gradient(circle at 75% 75%, rgba(255,255,255,0.22) 0%, transparent 55%)",
-        }}
-      />
-      <div className="absolute inset-0 flex items-center justify-center">
-        <Music2 className="w-2/5 h-2/5 text-white/30" strokeWidth={1.5} />
-      </div>
-      {showBadge && track.tag && (
-        <span className="absolute bottom-1.5 inset-x-1.5 text-center font-heading font-bold text-[9px] tracking-wider text-white/95 drop-shadow">
-          {track.tag}
-        </span>
-      )}
-    </div>
-  );
 }
 
 interface PhoneShowcaseUIProps {
@@ -233,7 +236,6 @@ export default function PhoneShowcaseUI({
 
   const hasRealScreenshots = Object.keys(availableScreens).length > 0;
 
-  // Sync phone state gently with scroll showcase beats
   useEffect(() => {
     setShowQueue(false);
     if (activeBeat === 0) {
@@ -250,7 +252,6 @@ export default function PhoneShowcaseUI({
     }
   }, [activeBeat]);
 
-  // Reset scroll collapse when switching tabs
   useEffect(() => {
     setIsDockCollapsed(false);
     if (scrollContainerRef.current) {
@@ -258,7 +259,6 @@ export default function PhoneShowcaseUI({
     }
   }, [activeTab]);
 
-  // Gentle playback timer
   useEffect(() => {
     if (!isPlaying) return;
     const id = window.setInterval(() => {
@@ -301,14 +301,18 @@ export default function PhoneShowcaseUI({
 
   const handleNext = () => {
     const idx = TRACKS.findIndex((t) => t.id === currentTrack.id);
-    const next = TRACKS[(idx + 1) % TRACKS.length];
-    selectTrack(next);
+    selectTrack(TRACKS[(idx + 1) % TRACKS.length]);
   };
 
   const handlePrev = () => {
     const idx = TRACKS.findIndex((t) => t.id === currentTrack.id);
-    const prev = TRACKS[(idx - 1 + TRACKS.length) % TRACKS.length];
-    selectTrack(prev);
+    selectTrack(TRACKS[(idx - 1 + TRACKS.length) % TRACKS.length]);
+  };
+
+  const handleScrub = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    setProgress(ratio);
   };
 
   const handleFeedScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -347,20 +351,29 @@ export default function PhoneShowcaseUI({
 
   return (
     <div className="relative w-full h-full flex flex-col bg-[#07090F] text-[#F5F5F7] select-none overflow-hidden">
-      {/* Android Status Bar */}
-      <div className="relative z-40 px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-medium text-white/90 tabular-nums pointer-events-none">
+      {/* Android Status Bar with Safe-Area Horizontal Padding */}
+      <div className="relative z-40 px-6 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-medium text-white/95 tabular-nums pointer-events-none">
         <span>3:29</span>
-        {/* Punch-hole camera */}
-        <span className="w-3 h-3 rounded-full bg-black border border-white/15" />
+        {/* Centered Punch-Hole Camera Dot */}
+        <span className="w-3 h-3 rounded-full bg-black border border-white/15 shadow-inner" />
         <div className="flex items-center gap-1.5 text-[10px]">
-          <span className="inline-block w-2.5 h-2 border border-white/80 rounded-[2px] relative">
-            <span className="absolute inset-y-0.5 left-0.5 right-1 bg-white/90 rounded-[1px]" />
+          <span className="inline-flex items-end gap-[1.5px] h-2.5" aria-hidden="true">
+            <span className="w-[2px] h-1 bg-white/80 rounded-[0.5px]" />
+            <span className="w-[2px] h-1.5 bg-white/85 rounded-[0.5px]" />
+            <span className="w-[2px] h-2 bg-white/90 rounded-[0.5px]" />
+            <span className="w-[2px] h-2.5 bg-white rounded-[0.5px]" />
           </span>
-          <span>86%</span>
+          <Wifi className="w-2.5 h-2.5 text-white/95" strokeWidth={2.2} />
+          <span className="inline-flex items-center gap-1">
+            <span className="inline-block w-3.5 h-2 border border-white/85 rounded-[2px] relative">
+              <span className="absolute inset-y-[1.5px] left-[1.5px] right-1 bg-white rounded-[1px]" />
+            </span>
+            <span>86%</span>
+          </span>
         </div>
       </div>
 
-      {/* Optional Real Screenshot Switcher (only shown if public/screens/ files exist) */}
+      {/* Optional Real Screenshot Switcher (only rendered when public/screens/* exists) */}
       {hasRealScreenshots && (
         <div className="relative z-40 px-4 pb-1.5 flex justify-end">
           <button
@@ -368,9 +381,9 @@ export default function PhoneShowcaseUI({
             onClick={() =>
               setViewMode((m) => (m === "simulator" ? "screenshots" : "simulator"))
             }
-            className="liquid-glass px-2.5 py-0.5 rounded-full text-[10px] font-mono text-white/90 hover:text-white"
+            className={`${FLOATING_GLASS_PILL} px-2.5 py-0.5 rounded-full text-[10px] font-mono text-white/90 hover:text-white`}
           >
-            {viewMode === "simulator" ? "View Real Screenshot" : "Back to Interactive"}
+            {viewMode === "simulator" ? "App Captures" : "Interactive UI"}
           </button>
         </div>
       )}
@@ -379,7 +392,7 @@ export default function PhoneShowcaseUI({
         <div className="relative flex-1 w-full aspect-[9/20] overflow-hidden bg-black">
           <Image
             src={resolvedScreenSrc}
-            alt={`Meowsic Android ${isPlayerOpen ? playerTheme : activeTab} screenshot`}
+            alt={`Meowsic Android ${isPlayerOpen ? playerTheme : activeTab} capture`}
             fill
             unoptimized
             quality={100}
@@ -389,7 +402,6 @@ export default function PhoneShowcaseUI({
         </div>
       ) : (
         <div className="relative flex-1 overflow-hidden">
-          {/* 320ms GPU-accelerated tab stack */}
           <AnimatePresence mode="wait" initial={false}>
             {!isPlayerOpen && (
               <motion.div
@@ -403,20 +415,21 @@ export default function PhoneShowcaseUI({
                 {/* HOME TAB */}
                 {activeTab === "home" && (
                   <div className="relative h-full">
-                    {/* Floating Glass Top Chrome (refracts scrolling artwork beneath) */}
                     <div className="absolute top-1.5 inset-x-3.5 z-20 flex items-center justify-between pointer-events-none">
                       <button
                         type="button"
                         onClick={() => setActiveTab("library")}
                         aria-label="Open Library profile"
-                        className="liquid-glass pointer-events-auto w-9 h-9 rounded-full p-0.5 flex items-center justify-center"
+                        className={`${FLOATING_GLASS_PILL} pointer-events-auto w-9 h-9 rounded-full p-0.5 flex items-center justify-center`}
                       >
                         <span className="w-full h-full rounded-full bg-gradient-to-br from-[#38BDF8] via-[#1E3A8A] to-[#0F172A] flex items-center justify-center text-[11px] font-heading font-semibold text-white">
                           S
                         </span>
                       </button>
 
-                      <div className="liquid-glass pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-full">
+                      <div
+                        className={`${FLOATING_GLASS_PILL} pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-full`}
+                      >
                         <button
                           type="button"
                           onClick={() => setIsPlayerOpen(true)}
@@ -436,20 +449,19 @@ export default function PhoneShowcaseUI({
                       </div>
                     </div>
 
-                    {/* Scrollable Content Layer (Zero Liquid Glass inside content) */}
                     <div
                       ref={scrollContainerRef}
                       onScroll={handleFeedScroll}
-                      className="h-full overflow-y-auto no-scrollbar px-3.5 pt-14 pb-36 space-y-5"
+                      className="h-full overflow-y-auto no-scrollbar px-3.5 pt-12 pb-36 space-y-4"
                     >
                       <div>
                         <p className="text-[11px] text-[#8E8E93]">
                           Jump into a session based on your tastes
                         </p>
-                        <h3 className="font-heading text-xl font-bold tracking-tight text-white mt-0.5">
+                        <h3 className="font-heading text-lg font-bold tracking-tight text-white mt-0.5">
                           Start listening
                         </h3>
-                        <div className="mt-2.5 space-y-2">
+                        <div className="mt-2 space-y-1.5">
                           {TRACKS.slice(1, 4).map((track) => {
                             const isActive = track.id === currentTrack.id;
                             return (
@@ -459,10 +471,13 @@ export default function PhoneShowcaseUI({
                                 onClick={() => selectTrack(track)}
                                 className="w-full flex items-center gap-2.5 text-left rounded-xl p-1 hover:bg-white/[0.05] transition-colors"
                               >
-                                <CoverArt track={track} sizeClass="w-11 h-11 rounded-lg" />
+                                <MockAlbumArt
+                                  variant={track.art}
+                                  className="w-10 h-10 rounded-lg"
+                                />
                                 <div className="min-w-0 flex-1">
                                   <p
-                                    className={`text-[13px] font-semibold truncate ${
+                                    className={`text-[12.5px] font-semibold truncate ${
                                       isActive ? "text-[#5AC8FA]" : "text-white"
                                     }`}
                                   >
@@ -479,10 +494,9 @@ export default function PhoneShowcaseUI({
                         </div>
                       </div>
 
-                      {/* Recents Horizontal Strip */}
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-heading text-base font-bold text-white">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <h4 className="font-heading text-sm font-bold text-white">
                             Recents
                           </h4>
                           <span className="text-[11px] text-[#8E8E93]">Show all</span>
@@ -495,10 +509,10 @@ export default function PhoneShowcaseUI({
                               onClick={() => selectTrack(track)}
                               className="text-left group"
                             >
-                              <CoverArt
-                                track={track}
-                                sizeClass="w-full aspect-square rounded-lg group-hover:scale-[1.02] transition-transform"
-                                showBadge
+                              <MockAlbumArt
+                                variant={track.art}
+                                className="w-full aspect-square rounded-lg group-hover:scale-[1.02] transition-transform"
+                                showTitle
                               />
                               <p className="text-[11px] font-semibold text-white truncate mt-1">
                                 {track.title}
@@ -511,9 +525,8 @@ export default function PhoneShowcaseUI({
                         </div>
                       </div>
 
-                      {/* High-saturation Hitlists right beneath floating glass dock */}
                       <div>
-                        <h4 className="font-heading text-base font-bold text-white mb-2">
+                        <h4 className="font-heading text-sm font-bold text-white mb-2">
                           India&apos;s biggest hits
                         </h4>
                         <div className="grid grid-cols-2 gap-2.5">
@@ -522,14 +535,11 @@ export default function PhoneShowcaseUI({
                             onClick={() => selectTrack(TRACKS[1])}
                             className="text-left group"
                           >
-                            <div className="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#FE0345] via-[#9F1239] to-[#120409] p-2.5 flex flex-col justify-between">
-                              <span className="text-[9px] font-mono uppercase tracking-widest text-white/80">
-                                Hitlist
-                              </span>
-                              <span className="font-heading font-extrabold text-sm leading-tight text-white tracking-tight">
-                                KOLLYWOOD
-                              </span>
-                            </div>
+                            <MockAlbumArt
+                              variant="kollywood"
+                              className="w-full aspect-square rounded-xl group-hover:scale-[1.02] transition-transform"
+                              showTitle
+                            />
                             <p className="text-[11px] font-semibold text-white mt-1 truncate">
                               Kollywood Hitlist
                             </p>
@@ -543,14 +553,11 @@ export default function PhoneShowcaseUI({
                             onClick={() => selectTrack(TRACKS[0])}
                             className="text-left group"
                           >
-                            <div className="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#10B981] via-[#047857] to-[#041812] p-2.5 flex flex-col justify-between">
-                              <span className="text-[9px] font-mono uppercase tracking-widest text-white/80">
-                                Hitlist
-                              </span>
-                              <span className="font-heading font-extrabold text-sm leading-tight text-white tracking-tight">
-                                MOLLYWOOD
-                              </span>
-                            </div>
+                            <MockAlbumArt
+                              variant="mollywood"
+                              className="w-full aspect-square rounded-xl group-hover:scale-[1.02] transition-transform"
+                              showTitle
+                            />
                             <p className="text-[11px] font-semibold text-white mt-1 truncate">
                               Mollywood Hitlist
                             </p>
@@ -561,22 +568,33 @@ export default function PhoneShowcaseUI({
                         </div>
                       </div>
 
-                      {/* Extra row so scrolling into collapsed state feels effortless */}
                       <div>
-                        <h4 className="font-heading text-base font-bold text-white mb-2">
-                          Trending for you
+                        <h4 className="font-heading text-sm font-bold text-white mb-2">
+                          Band Baaja Baraat
                         </h4>
                         <div className="grid grid-cols-2 gap-2.5">
-                          <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-[#A855F7] via-[#7E22CE] to-[#2E1065] p-3 flex items-end border border-white/10">
-                            <span className="font-heading text-xs font-bold text-white">
-                              Bridal Entry Mix
-                            </span>
-                          </div>
-                          <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-[#22C55E] via-[#15803D] to-[#052E16] p-3 flex items-end border border-white/10">
-                            <span className="font-heading text-xs font-bold text-white">
-                              Late Night Opus
-                            </span>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => selectTrack(TRACKS[4])}
+                            className="text-left"
+                          >
+                            <MockAlbumArt
+                              variant="bridal"
+                              className="w-full aspect-[4/3] rounded-xl"
+                              showTitle
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => selectTrack(TRACKS[5])}
+                            className="text-left"
+                          >
+                            <MockAlbumArt
+                              variant="latenight"
+                              className="w-full aspect-[4/3] rounded-xl"
+                              showTitle
+                            />
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -586,9 +604,10 @@ export default function PhoneShowcaseUI({
                 {/* SEARCH TAB */}
                 {activeTab === "search" && (
                   <div className="relative h-full">
-                    {/* Floating Glass Search Capsule + Mic */}
                     <div className="absolute top-1.5 inset-x-3.5 z-20 flex items-center gap-2">
-                      <div className="liquid-glass flex-1 flex items-center gap-2 px-3 py-2 rounded-full">
+                      <div
+                        className={`${FLOATING_GLASS_PILL} flex-1 flex items-center gap-2 px-3 py-2 rounded-full`}
+                      >
                         <Search className="w-3.5 h-3.5 text-[#8E8E93] shrink-0" />
                         <input
                           type="text"
@@ -613,7 +632,7 @@ export default function PhoneShowcaseUI({
                         type="button"
                         aria-label="Voice search"
                         onClick={() => setSearchQuery("Asalayavale")}
-                        className="liquid-glass w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white/95 hover:text-[#FE0345] transition-colors"
+                        className={`${FLOATING_GLASS_PILL} w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white/95 hover:text-[#FE0345] transition-colors`}
                       >
                         <Mic className="w-4 h-4" strokeWidth={1.75} />
                       </button>
@@ -628,7 +647,7 @@ export default function PhoneShowcaseUI({
                         <h3 className="font-heading text-base font-bold text-white mb-2">
                           Recents
                         </h3>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           {filteredRecents.map((track) => {
                             const isActive = track.id === currentTrack.id;
                             const isFav = Boolean(favourites[track.id]);
@@ -642,7 +661,10 @@ export default function PhoneShowcaseUI({
                                   onClick={() => selectTrack(track)}
                                   className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
                                 >
-                                  <CoverArt track={track} sizeClass="w-10 h-10 rounded-lg" />
+                                  <MockAlbumArt
+                                    variant={track.art}
+                                    className="w-10 h-10 rounded-lg"
+                                  />
                                   <div className="min-w-0 flex-1">
                                     <p
                                       className={`text-[12.5px] font-semibold truncate ${
@@ -701,13 +723,11 @@ export default function PhoneShowcaseUI({
                               <span className="relative z-10 font-heading text-[12px] font-bold leading-tight text-white block max-w-[75%]">
                                 {cat.title}
                               </span>
-                              <div
-                                className="absolute -bottom-2 -right-2 w-12 h-12 rounded-lg rotate-12 border border-white/25 flex items-center justify-center shadow-lg"
-                                style={{ backgroundColor: cat.accent }}
-                              >
-                                <span className="text-[8px] font-mono text-white/90 text-center leading-tight px-1">
-                                  {cat.sub}
-                                </span>
+                              <div className="absolute -bottom-2 -right-2 rotate-12 shadow-lg">
+                                <MockAlbumArt
+                                  variant={cat.art}
+                                  className="w-12 h-12 rounded-lg"
+                                />
                               </div>
                             </button>
                           ))}
@@ -725,7 +745,6 @@ export default function PhoneShowcaseUI({
                       onScroll={handleFeedScroll}
                       className="h-full overflow-y-auto no-scrollbar px-3.5 pt-2 pb-36 space-y-4"
                     >
-                      {/* Library Header + Glass Buttons */}
                       <div className="flex items-center justify-between">
                         <h3 className="font-heading text-2xl font-bold tracking-tight text-white">
                           Library
@@ -734,21 +753,20 @@ export default function PhoneShowcaseUI({
                           <button
                             type="button"
                             aria-label="Community playlists"
-                            className="liquid-glass w-8 h-8 rounded-full flex items-center justify-center text-white/95"
+                            className={`${FLOATING_GLASS_PILL} w-8 h-8 rounded-full flex items-center justify-center text-white/95`}
                           >
                             <Users className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
                           <button
                             type="button"
                             aria-label="Create playlist"
-                            className="liquid-glass w-8 h-8 rounded-full flex items-center justify-center text-white/95"
+                            className={`${FLOATING_GLASS_PILL} w-8 h-8 rounded-full flex items-center justify-center text-white/95`}
                           >
                             <Plus className="w-4 h-4" strokeWidth={1.75} />
                           </button>
                         </div>
                       </div>
 
-                      {/* Favourites & Downloads Cards (Content layer material, zero glass-on-glass) */}
                       <div className="grid grid-cols-2 gap-2.5">
                         <button
                           type="button"
@@ -795,7 +813,6 @@ export default function PhoneShowcaseUI({
                         </button>
                       </div>
 
-                      {/* Your Playlists with 2x2 Circular Artwork Collages */}
                       <div>
                         <div className="flex items-center justify-between mb-2.5">
                           <div className="flex items-baseline gap-2">
@@ -814,19 +831,10 @@ export default function PhoneShowcaseUI({
                             <button
                               key={pl.name}
                               type="button"
-                              onClick={() => selectTrack(TRACKS[pl.indices[0]])}
+                              onClick={() => selectTrack(TRACKS[pl.firstIndex])}
                               className="w-full flex items-center gap-3 rounded-2xl bg-white/[0.04] border border-white/[0.06] p-2.5 text-left hover:bg-white/[0.07] transition-colors"
                             >
-                              {/* 2x2 Circular Artwork Collage */}
-                              <div className="grid grid-cols-2 gap-0.5 w-10 h-10 shrink-0">
-                                {pl.indices.map((idx, slot) => (
-                                  <CoverArt
-                                    key={`${pl.name}-${slot}`}
-                                    track={TRACKS[idx]}
-                                    sizeClass="w-[18px] h-[18px] rounded-full"
-                                  />
-                                ))}
-                              </div>
+                              <PlaylistCollage2x2 variants={pl.variants} />
                               <div className="min-w-0 flex-1">
                                 <p className="text-[13px] font-semibold text-white truncate">
                                   {pl.name}
@@ -848,11 +856,10 @@ export default function PhoneShowcaseUI({
             )}
           </AnimatePresence>
 
-          {/* FLOATING REFRACTING CHROME: Mini-Player + Dock (or Scroll-Collapsed Inline State) */}
+          {/* FLOATING LIQUID GLASS MINI-PLAYER & DOCK (cleanly inset inside screen) */}
           {!isPlayerOpen && (
-            <div className="absolute inset-x-3 bottom-3 z-30 pointer-events-none">
+            <div className="absolute inset-x-0 bottom-2.5 z-30 px-3 pointer-events-none">
               {isDockCollapsed ? (
-                /* Scroll-Collapsed: Compact Circular Active Tab Button + Inline Mini-Player */
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 360, damping: 32 }}
@@ -862,29 +869,31 @@ export default function PhoneShowcaseUI({
                     type="button"
                     onClick={() => setIsDockCollapsed(false)}
                     aria-label="Expand navigation dock"
-                    className="liquid-glass w-12 h-12 rounded-full flex items-center justify-center shrink-0"
+                    className={`${FLOATING_GLASS_PILL} w-11 h-11 rounded-full flex items-center justify-center shrink-0`}
                   >
                     <ActiveCollapsedIcon
-                      className="w-5 h-5 text-[#FE0345]"
-                      strokeWidth={2}
+                      className="w-4 h-4 text-[#FE0345]"
+                      strokeWidth={2.1}
                     />
                   </button>
 
-                  <div className="liquid-glass flex-1 min-w-0 rounded-full px-2.5 py-1.5 flex items-center gap-2">
+                  <div
+                    className={`${FLOATING_GLASS_PILL} flex-1 min-w-0 rounded-full px-2.5 py-1.5 flex items-center gap-2`}
+                  >
                     <button
                       type="button"
                       onClick={() => setIsPlayerOpen(true)}
                       className="flex items-center gap-2 min-w-0 flex-1 text-left"
                     >
-                      <CoverArt
-                        track={currentTrack}
-                        sizeClass="w-8 h-8 rounded-lg"
+                      <MockAlbumArt
+                        variant={currentTrack.art}
+                        className="w-8 h-8 rounded-lg"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-[11.5px] font-semibold text-white truncate">
                           {currentTrack.title}
                         </p>
-                        <p className="text-[10px] text-[#8E8E93] truncate">
+                        <p className="text-[10px] text-white/75 truncate">
                           {currentTrack.artist}
                         </p>
                       </div>
@@ -912,29 +921,29 @@ export default function PhoneShowcaseUI({
                   </div>
                 </motion.div>
               ) : (
-                /* Expanded Stack: Floating Mini-Player Capsule + 3-Tab Liquid Glass Dock */
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 360, damping: 32 }}
                   className="space-y-2 pointer-events-auto"
                 >
-                  {/* Mini-Player Capsule */}
-                  <div className="liquid-glass rounded-full px-2.5 py-1.5 flex items-center gap-2.5">
+                  <div
+                    className={`${FLOATING_GLASS_PILL} rounded-full px-2.5 py-1.5 flex items-center gap-2.5`}
+                  >
                     <button
                       type="button"
                       onClick={() => setIsPlayerOpen(true)}
                       aria-label="Expand Now Playing"
                       className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
                     >
-                      <CoverArt
-                        track={currentTrack}
-                        sizeClass="w-9 h-9 rounded-xl"
+                      <MockAlbumArt
+                        variant={currentTrack.art}
+                        className="w-9 h-9 rounded-xl"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-[12px] font-semibold text-white truncate">
                           {currentTrack.title}
                         </p>
-                        <p className="text-[10.5px] text-white/70 truncate">
+                        <p className="text-[10.5px] text-white/75 truncate">
                           {currentTrack.artist}
                         </p>
                       </div>
@@ -962,8 +971,9 @@ export default function PhoneShowcaseUI({
                     </button>
                   </div>
 
-                  {/* Floating 3-Tab Liquid Glass Dock */}
-                  <div className="liquid-glass rounded-full p-1 grid grid-cols-3 items-center">
+                  <div
+                    className={`${FLOATING_GLASS_PILL} rounded-full p-1 grid grid-cols-3 items-center`}
+                  >
                     {navItems.map(({ id, label, icon: Icon }) => {
                       const active = activeTab === id;
                       return (
@@ -982,7 +992,7 @@ export default function PhoneShowcaseUI({
                                 stiffness: 380,
                                 damping: 30,
                               }}
-                              className="absolute inset-0 rounded-full bg-[#0A0C12]/70 border border-white/[0.14]"
+                              className="absolute inset-0 rounded-full bg-[#06070B]/60 border border-white/[0.16]"
                             />
                           )}
                           <Icon
@@ -1007,7 +1017,7 @@ export default function PhoneShowcaseUI({
             </div>
           )}
 
-          {/* EXPANDED NOW PLAYING OVERLAY WITH 3 SWITCHABLE THEMES */}
+          {/* EXPANDED NOW PLAYING WITH 3 SWITCHABLE THEMES */}
           <AnimatePresence>
             {isPlayerOpen && (
               <motion.div
@@ -1018,7 +1028,6 @@ export default function PhoneShowcaseUI({
                 transition={{ duration: 0.34, ease: [0.32, 0.72, 0, 1] }}
                 className="absolute inset-0 z-30 flex flex-col overflow-hidden"
               >
-                {/* Theme Backgrounds */}
                 {playerTheme === "glass" && (
                   <div
                     className="absolute inset-0"
@@ -1045,9 +1054,11 @@ export default function PhoneShowcaseUI({
                   />
                 )}
 
-                {/* 3-Theme Switcher Strip (Interactive Demo Control) */}
+                {/* 3-Theme Switcher Strip */}
                 <div className="relative z-20 px-3 pt-1 pb-2 flex justify-center">
-                  <div className="liquid-glass rounded-full p-0.5 inline-flex items-center gap-0.5">
+                  <div
+                    className={`${FLOATING_GLASS_PILL} rounded-full p-0.5 inline-flex items-center gap-0.5`}
+                  >
                     {(
                       [
                         { id: "glass", label: "Liquid Glass" },
@@ -1062,7 +1073,7 @@ export default function PhoneShowcaseUI({
                           type="button"
                           onClick={() => setPlayerTheme(t.id)}
                           className={`relative px-2.5 py-1 rounded-full text-[10px] font-medium transition-colors ${
-                            active ? "text-white" : "text-white/70 hover:text-white"
+                            active ? "text-white" : "text-white/75 hover:text-white"
                           }`}
                         >
                           {active && (
@@ -1105,11 +1116,11 @@ export default function PhoneShowcaseUI({
                       </button>
                     </div>
 
-                    <div className="mx-auto w-[78%] aspect-square">
-                      <CoverArt
-                        track={currentTrack}
-                        sizeClass="w-full h-full rounded-2xl shadow-2xl"
-                        showBadge
+                    <div className="mx-auto w-[76%] aspect-square">
+                      <MockAlbumArt
+                        variant={currentTrack.art}
+                        className="w-full h-full rounded-2xl shadow-2xl"
+                        showTitle
                       />
                     </div>
 
@@ -1139,9 +1150,17 @@ export default function PhoneShowcaseUI({
                         </div>
                       </div>
 
-                      {/* Scrub Bar */}
                       <div>
-                        <div className="w-full h-1 rounded-full bg-white/25 overflow-hidden">
+                        <div
+                          onClick={handleScrub}
+                          role="slider"
+                          aria-label="Track progress"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.round(progress * 100)}
+                          tabIndex={0}
+                          className="w-full h-1.5 rounded-full bg-white/25 overflow-hidden cursor-pointer"
+                        >
                           <div
                             className="h-full bg-[#5AC8FA] rounded-full transition-all"
                             style={{ width: `${Math.max(4, progress * 100)}%` }}
@@ -1153,7 +1172,6 @@ export default function PhoneShowcaseUI({
                         </div>
                       </div>
 
-                      {/* 3 Large Circular Liquid Glass Transport Buttons */}
                       <div className="flex items-center justify-center gap-4">
                         <button
                           type="button"
@@ -1185,7 +1203,6 @@ export default function PhoneShowcaseUI({
                         </button>
                       </div>
 
-                      {/* 3-Segment Bottom Liquid Glass Dock */}
                       <div className="liquid-glass rounded-full p-1 grid grid-cols-3 items-center">
                         <button
                           type="button"
@@ -1234,10 +1251,10 @@ export default function PhoneShowcaseUI({
                 {playerTheme === "ambient" && (
                   <div className="relative z-10 flex-1 flex flex-col justify-between pb-4">
                     <div className="relative h-[52%] w-full overflow-hidden">
-                      <CoverArt
-                        track={currentTrack}
-                        sizeClass="w-full h-full rounded-none border-0"
-                        showBadge
+                      <MockAlbumArt
+                        variant={currentTrack.art}
+                        className="w-full h-full rounded-none border-0"
+                        showTitle
                       />
                       <div
                         className="absolute inset-0"
@@ -1285,7 +1302,10 @@ export default function PhoneShowcaseUI({
                       </div>
 
                       <div>
-                        <div className="w-full h-1 rounded-full bg-white/25 overflow-hidden">
+                        <div
+                          onClick={handleScrub}
+                          className="w-full h-1.5 rounded-full bg-white/25 overflow-hidden cursor-pointer"
+                        >
                           <div
                             className="h-full bg-white rounded-full"
                             style={{ width: `${Math.max(4, progress * 100)}%` }}
@@ -1317,8 +1337,7 @@ export default function PhoneShowcaseUI({
                         </button>
                       </div>
 
-                      {/* Volume Slider */}
-                      <div className="flex items-center gap-2.5 text-white/80">
+                      <div className="flex items-center gap-2.5 text-white/85">
                         <Volume1 className="w-3.5 h-3.5 shrink-0" />
                         <div
                           onClick={() => setVolume((v) => (v > 0.7 ? 0.25 : v + 0.25))}
@@ -1332,7 +1351,6 @@ export default function PhoneShowcaseUI({
                         <Volume2 className="w-3.5 h-3.5 shrink-0" />
                       </div>
 
-                      {/* Bottom Ambient Controls */}
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
@@ -1397,20 +1415,17 @@ export default function PhoneShowcaseUI({
                       </span>
                     </div>
 
-                    <div className="mx-auto w-[80%] aspect-square">
-                      <CoverArt
-                        track={currentTrack}
-                        sizeClass="w-full h-full rounded-2xl shadow-2xl"
-                        showBadge
+                    <div className="mx-auto w-[78%] aspect-square">
+                      <MockAlbumArt
+                        variant={currentTrack.art}
+                        className="w-full h-full rounded-2xl shadow-2xl"
+                        showTitle
                       />
                     </div>
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1 text-[#8E8E93] mb-0.5">
-                            <Music2 className="w-3 h-3" />
-                          </div>
                           <p className="font-heading text-base font-bold text-white truncate">
                             {currentTrack.title}
                           </p>
@@ -1435,7 +1450,10 @@ export default function PhoneShowcaseUI({
                       </div>
 
                       <div>
-                        <div className="w-full h-1 rounded-full bg-white/20 overflow-hidden">
+                        <div
+                          onClick={handleScrub}
+                          className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden cursor-pointer"
+                        >
                           <div
                             className="h-full bg-white rounded-full"
                             style={{ width: `${Math.max(4, progress * 100)}%` }}
@@ -1484,7 +1502,6 @@ export default function PhoneShowcaseUI({
                         </button>
                       </div>
 
-                      {/* Twin Outlined Action Pills */}
                       <div className="flex items-center justify-between pt-1">
                         <div className="rounded-full border border-white/[0.12] bg-white/[0.03] px-3 py-1.5 flex items-center gap-4 text-white/90">
                           <Check className="w-3.5 h-3.5 text-[#5AC8FA]" strokeWidth={2.5} />
@@ -1506,7 +1523,7 @@ export default function PhoneShowcaseUI({
                   </div>
                 )}
 
-                {/* Quick Queue Drawer Overlay */}
+                {/* Queue Drawer Overlay */}
                 <AnimatePresence>
                   {showQueue && (
                     <motion.div
@@ -1542,7 +1559,10 @@ export default function PhoneShowcaseUI({
                               }}
                               className="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-white/[0.06] text-left"
                             >
-                              <CoverArt track={track} sizeClass="w-9 h-9 rounded-lg" />
+                              <MockAlbumArt
+                                variant={track.art}
+                                className="w-9 h-9 rounded-lg"
+                              />
                               <div className="min-w-0 flex-1">
                                 <p
                                   className={`text-xs font-semibold truncate ${

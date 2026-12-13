@@ -5,6 +5,7 @@ import AntigravityCanvas from "@/components/AntigravityCanvas";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ScrollShowcase from "@/components/ScrollShowcase";
+import SupportSection from "@/components/SupportSection";
 import DownloadFooter from "@/components/DownloadFooter";
 import type { ScreenKey } from "@/components/PhoneShowcaseUI";
 import type { VersionInfo } from "@/lib/version";
@@ -31,6 +32,9 @@ export default function HomeClient({
 
       {/* Sticky 4-Beat Editorial Showcase & Interactive Android Device */}
       <ScrollShowcase availableScreens={availableScreens} />
+
+      {/* Independent Buy Me a Coffee Support Card */}
+      <SupportSection />
 
       {/* Architectural Specs, OTA Release Callout & Minimal Footer */}
       <DownloadFooter initialVersion={initialVersion} />

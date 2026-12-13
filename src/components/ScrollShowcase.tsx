@@ -197,21 +197,36 @@ export default function ScrollShowcase({
                       transformStyle: "preserve-3d",
                     }
               }
-              className="relative w-[308px] sm:w-[342px] h-[640px] sm:h-[684px] rounded-[46px] p-2.5 bg-gradient-to-b from-[#232630] via-[#12141B] to-[#08090E] border border-white/[0.16] shadow-[0_30px_80px_rgba(0,0,0,0.88)] will-change-transform"
+              className="relative w-[308px] sm:w-[342px] h-[640px] sm:h-[684px] rounded-[46px] p-[10px] bg-gradient-to-b from-[#2A2C32] via-[#121318] to-[#1E2026] border border-white/[0.18] shadow-[0_30px_80px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.22)] will-change-transform"
             >
-              {/* Outer Specular Rim */}
-              <div className="absolute inset-0 rounded-[46px] pointer-events-none border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.24)]" />
+              {/* Crisp 1px Outer Titanium Bevel Highlight */}
+              <div className="absolute inset-0 rounded-[46px] pointer-events-none border border-white/[0.1]" />
 
-              {/* Hardware Side Keys */}
-              <div className="absolute -left-[2px] top-28 w-[2px] h-10 bg-white/25 rounded-l" />
-              <div className="absolute -left-[2px] top-44 w-[2px] h-16 bg-white/25 rounded-l" />
-              <div className="absolute -right-[2px] top-36 w-[2px] h-12 bg-white/25 rounded-r" />
+              {/* Physical Right-Edge Hardware Buttons (Volume Rocker + Power Key) */}
+              <div
+                aria-hidden="true"
+                className="absolute -right-[3px] top-28 w-[3px] h-14 bg-gradient-to-b from-white/35 via-white/20 to-white/10 rounded-r"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -right-[3px] top-48 w-[3px] h-10 bg-gradient-to-b from-white/35 via-white/20 to-white/10 rounded-r"
+              />
 
-              {/* Inner Display */}
-              <div className="relative w-full h-full rounded-[38px] bg-[#07090F] overflow-hidden border border-white/[0.08]">
+              {/* Inner #000000 Display Frame */}
+              <div className="relative w-full h-full rounded-[38px] bg-[#000000] overflow-hidden border border-black">
                 <PhoneShowcaseUI
                   activeBeat={activeBeat}
                   availableScreens={availableScreens}
+                />
+
+                {/* Whisper-thin diagonal glass screen sheen */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-50 rounded-[38px]"
+                  style={{
+                    background:
+                      "linear-gradient(125deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 32%, transparent 52%)",
+                  }}
                 />
               </div>
             </motion.div>

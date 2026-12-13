@@ -37,6 +37,8 @@ export const metadata: Metadata = {
     "Opus streaming",
     "Offline music player",
   ],
+  authors: [{ name: "Surya Siddharth - DEV" }],
+  creator: "Surya Siddharth - DEV",
   icons: {
     icon: [
       { url: "/favicon-512.png", sizes: "512x512", type: "image/png" },

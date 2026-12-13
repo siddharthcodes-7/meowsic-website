@@ -10,22 +10,25 @@ export interface VersionInfo {
   forceUpdate: boolean;
 }
 
+const DEFAULT_APK_URL =
+  "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-debug.apk";
+
 export const FALLBACK_VERSION: VersionInfo = {
-  versionCode: 1,
-  versionName: "1.0.0",
+  versionCode: 3,
+  versionName: "3.0.0",
   changelog:
     "Liquid Glass UI, new prismatic Music Note icon, 3 switchable Now Playing themes, 4-layer caching, and smooth 320ms tab transitions.",
-  apkUrl: "/meowsic.apk",
+  apkUrl: DEFAULT_APK_URL,
   forceUpdate: false,
 };
 
-/** Resolves a safe download href, falling back to /meowsic.apk while apkUrl is a placeholder. */
+/** Resolves a safe download href, falling back to the GitHub Release APK while placeholder URLs exist. */
 export function resolveDownloadTarget(apkUrl?: string): {
   href: string;
   isLocalApk: boolean;
 } {
   if (!apkUrl || apkUrl.includes("YOUR_USERNAME")) {
-    return { href: "/meowsic.apk", isLocalApk: true };
+    return { href: DEFAULT_APK_URL, isLocalApk: false };
   }
   const isLocalApk = apkUrl.startsWith("/") && apkUrl.toLowerCase().endsWith(".apk");
   return { href: apkUrl, isLocalApk };

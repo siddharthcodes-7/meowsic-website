@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { Coffee, Download } from "lucide-react";
 import {
   FALLBACK_VERSION,
   resolveDownloadTarget,
@@ -59,7 +59,7 @@ export default function Navbar({ initialVersion = FALLBACK_VERSION }: NavbarProp
           </span>
         </Link>
 
-        {/* Center: 3 Minimal Links */}
+        {/* Center: Clean Anchor Links */}
         <div className="hidden md:flex items-center gap-6 text-xs sm:text-sm text-[#8E8E93]">
           <Link
             href="#hero"
@@ -74,6 +74,12 @@ export default function Navbar({ initialVersion = FALLBACK_VERSION }: NavbarProp
             Showcase
           </Link>
           <Link
+            href="#support"
+            className="hover:text-[#F5F5F7] transition-colors tracking-tight py-1 focus-visible:outline-none focus-visible:text-white"
+          >
+            Support
+          </Link>
+          <Link
             href="#download"
             className="hover:text-[#F5F5F7] transition-colors tracking-tight py-1 focus-visible:outline-none focus-visible:text-white"
           >
@@ -81,20 +87,30 @@ export default function Navbar({ initialVersion = FALLBACK_VERSION }: NavbarProp
           </Link>
         </div>
 
-        {/* Right: High-Contrast Pill Action */}
-        <a
-          href={href}
-          download={isLocalApk ? "meowsic.apk" : undefined}
-          target={isLocalApk ? undefined : "_blank"}
-          rel={isLocalApk ? undefined : "noopener noreferrer"}
-          className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-white text-black text-xs sm:text-sm font-medium tracking-tight hover:bg-[#EDEDED] active:scale-95 transition-all shadow-[0_2px_14px_rgba(255,255,255,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FE0345]"
-        >
-          <Download className="w-3.5 h-3.5 stroke-[2.2]" />
-          <span>Get APK</span>
-          <span className="hidden sm:inline text-[11px] font-mono text-black/65 tabular-nums">
-            v{version.versionName}
-          </span>
-        </a>
+        {/* Right: Quick Support Icon (mobile) + High-Contrast Pill Action */}
+        <div className="flex items-center gap-2">
+          <Link
+            href="#support"
+            aria-label="Buy Me a Coffee Support"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.12] text-[#FFDD00] hover:bg-white/[0.12] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDD00]"
+          >
+            <Coffee className="w-4 h-4" strokeWidth={2} />
+          </Link>
+
+          <a
+            href={href}
+            download={isLocalApk ? "meowsic.apk" : undefined}
+            target={isLocalApk ? undefined : "_blank"}
+            rel={isLocalApk ? undefined : "noopener noreferrer"}
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-white text-black text-xs sm:text-sm font-medium tracking-tight hover:bg-[#EDEDED] active:scale-95 transition-all shadow-[0_2px_14px_rgba(255,255,255,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FE0345]"
+          >
+            <Download className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>Get APK</span>
+            <span className="hidden sm:inline text-[11px] font-mono text-black/65 tabular-nums">
+              v{version.versionName}
+            </span>
+          </a>
+        </div>
       </nav>
     </header>
   );
