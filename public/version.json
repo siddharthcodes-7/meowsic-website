@@ -3,5 +3,13 @@
   "versionName": "3.0.0",
   "changelog": "Liquid Glass UI, new prismatic Music Note icon, 3 switchable Now Playing themes, 4-layer caching, and smooth 320ms tab transitions.",
   "apkUrl": "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-debug.apk",
-  "forceUpdate": false
+  "forceUpdate": false,
+  "announcement": {
+    "enabled": true,
+    "id": "test-popup-1",
+    "title": "Hey from Meowsic",
+    "message": "In-app announcements from Vercel are live!",
+    "buttonText": "Got it",
+    "actionUrl": ""
+  }
 }
