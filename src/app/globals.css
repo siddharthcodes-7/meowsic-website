@@ -3,19 +3,137 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #000000;
+  --bg-surface: #07090F;
+  --meowsic-crimson: #FE0345;
+  --meowsic-crimson-hi: #FF0044;
+  --meowsic-crimson-soft: #FF3B6B;
+  --glass-cobalt: #1E6BFF;
+  --glass-cyan: #64D2FF;
+  --glass-ice: #5AC8FA;
+  --ink-primary: #F5F5F7;
+  --ink-inactive-nav: rgba(255, 255, 255, 0.94);
+  --ink-secondary: #8E8E93;
+  --accent-primary: #FE0345;
+  --accent-glow: #1E6BFF;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #000000;
+  color: #F5F5F7;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #000000;
+  color: #F5F5F7;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(254, 3, 69, 0.28);
+  color: #FFFFFF;
+}
+
+/* iOS 26-inspired Liquid Glass Surface Utility (sibling-backdrop refraction) */
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.03) 55%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    0 14px 42px rgba(0, 0, 0, 0.58);
+}
+
+.liquid-glass-interactive {
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.22s ease,
+    background 0.22s ease;
+}
+
+.liquid-glass-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Prismatic ambient emitter tuned to the obsidian icon edge colors */
+.prismatic-glow {
+  background: radial-gradient(
+    circle at 46% 44%,
+    rgba(30, 107, 255, 0.22) 0%,
+    rgba(100, 210, 255, 0.14) 34%,
+    rgba(254, 3, 69, 0.15) 60%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+/* Smooth Tabular Nums */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes meowsic-rim-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.meowsic-rim-orbit {
+  animation: meowsic-rim-spin 18s linear infinite;
+}
+
+/* Clean thin hidden scrollbar for interactive phone simulation */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessibility: Reduced transparency & high contrast fallbacks */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background: rgba(18, 20, 28, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .liquid-glass {
+    background: rgba(14, 16, 22, 0.96);
+    border-color: rgba(255, 255, 255, 0.36);
+  }
+}
+
+/* Accessibility: Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
