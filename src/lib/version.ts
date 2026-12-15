@@ -11,13 +11,13 @@ export interface VersionInfo {
 }
 
 const DEFAULT_APK_URL =
-  "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-debug.apk";
+  "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-release.apk";
 
 export const FALLBACK_VERSION: VersionInfo = {
-  versionCode: 3,
-  versionName: "3.0.0",
+  versionCode: 4,
+  versionName: "3.0.1",
   changelog:
-    "Liquid Glass UI, new prismatic Music Note icon, 3 switchable Now Playing themes, 4-layer caching, and smooth 320ms tab transitions.",
+    "Fixed Library playlist grid not saving after restart, moved Updates to the top of Settings, added siddharth-dev footer, and updated the Lyrics icon across all players.",
   apkUrl: DEFAULT_APK_URL,
   forceUpdate: false,
 };

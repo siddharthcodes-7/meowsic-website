@@ -2,7 +2,7 @@
   "versionCode": 4,
   "versionName": "3.0.1",
   "changelog": "Fixed Library playlist grid not saving after restart, moved Updates to the top of Settings, added siddharth-dev footer, and updated the Lyrics icon across all players.",
-  "apkUrl": "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-debug.apk",
+  "apkUrl": "https://github.com/siddharthcodes-7/meowsic/releases/latest/download/Meowsic-release.apk",
   "forceUpdate": false,
   "announcement": {
     "enabled": false,
