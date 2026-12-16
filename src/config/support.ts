@@ -1,6 +1,6 @@
 export const SUPPORT_CONFIG = {
   creatorName: "Surya Siddharth - DEV",
-  website: "https://getmeowsic.vercel.app",
+  website: "https://meowsicx.vercel.app",
   appName: "Meowsic",
   // TODO: Replace with your active UPI ID (recommended: use a secondary/merchant UPI ID for public links)
   upiId: "hesoyam",

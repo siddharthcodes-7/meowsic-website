@@ -1,0 +1,6 @@
+# Preserve the upstream Liquid Glass kit verbatim on Windows.
+src/components/liquid-glass/glass-* -text
+src/components/liquid-glass/controls/** -text
+src/components/liquid-glass/dom-snapshot.ts -text
+src/components/liquid-glass/engine.ts -text
+src/components/liquid-glass/index.ts -text

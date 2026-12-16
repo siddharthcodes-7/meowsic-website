@@ -1,127 +1,184 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import { ArrowUpRight, Check, Coffee, Copy, Heart, QrCode } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
+import { ArrowLeft, CircleHelp, Coffee, Copy, Download, Expand, QrCode } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { SUPPORT_CONFIG as support } from "@/config/support";
+import { GlassActionButton, GlassBadge, GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText, GlassCard, GlassCounter, GlassSlideToConfirm, GlassTabs } from "./liquid-glass";
+import { GlassInput, GlassInputError } from "./liquid-glass/glass-input";
+import { GlassSelect } from "./liquid-glass/glass-select";
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from "./liquid-glass/glass-dialog";
+import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from "./liquid-glass/glass-popover";
+import { RangeSlider } from "./liquid-glass/controls/RangeSlider";
+import { Switch } from "./liquid-glass/controls/Switch";
+import { Checkbox } from "./liquid-glass/controls/Checkbox";
+import { sweepPage } from "./liquid-glass/glass-sweep";
+import { toast } from "./liquid-glass/glass-toast";
 
+const apps = ["Any UPI App", "Google Pay", "PhonePe", "Paytm", "BHIM"].map(label => ({label, value: label}));
 const configured = /^[\w.-]+@[\w.-]+$/.test(support.upiId) && !support.upiId.startsWith("YOUR_");
-const primary = "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--coffee)] px-3 text-sm font-bold text-black transition hover:brightness-110 active:scale-[.98]";
-const field = "mt-2 min-h-11 w-full rounded-xl border border-white/20 bg-black/35 px-3 text-base text-white placeholder:text-zinc-400";
+const methods = [{ value: "upi", label: "UPI QR & App" }, { value: "info", label: support.internationalSupportUrl ? "International" : "Support info" }];
 
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    if (!status) return;
-    const timer = setTimeout(() => setStatus(""), 3000);
-    return () => clearTimeout(timer);
-  }, [status]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setStatus("Copied!");
-    } catch {
-      setStatus("Copy manually");
-    }
+async function copy(value: string, message: string) {
+  try {
+    await navigator.clipboard.writeText(value);
+    toast.success(message);
+    return true;
+  } catch {
+    toast.error("Couldn");
+    return false;
   }
-
-  return (
-    <button onClick={copy} className="liquid-glass liquid-glass-interactive flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-sm">
-      {status === "Copied!" ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}><Check size={16} /></motion.span> : <Copy size={16} className="shrink-0" />}
-      <span aria-live="polite" className="select-text break-all">{status === "Copy manually" ? status + " — " + value : status || label}</span>
-    </button>
-  );
 }
 
 export default function UpiCheckoutCard() {
+  const [method, setMethod] = useState("upi");
   const [input, setInput] = useState(String(support.tiers[1].amount));
-  const [customNote, setCustomNote] = useState("");
-  const [complete, setComplete] = useState(false);
+  const [note, setNote] = useState("");
+  const [include, setInclude] = useState(true);
+  const [contrast, setContrast] = useState(false);
+  const [app, setApp] = useState<string | null>(apps[0].value);
+  const [prepared, setPrepared] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const amount = Number(input);
-  const valid = /^\d+$/.test(input) && amount >= 10 && amount <= 50000;
-  const note = customNote.trim()
-    ? support.appName + " Coffee - " + customNote.trim()
-    : support.appName + " Coffee (" + amount + " INR)";
-  const upiUri = configured && valid
-    ? `upi://pay?pa=${encodeURIComponent(support.upiId)}&pn=${encodeURIComponent(support.payeeName)}&am=${amount}&cu=${support.currency}&tn=${encodeURIComponent(note)}`
+  const valid = /^\d+$/.test(input) && amount >= 10 && amount <= 10000;
+  const reference = include && note.trim() ? "Meowsic Coffee - " + note.trim() : "Meowsic Coffee";
+  const uri = configured && valid
+    ? `upi://pay?pa=${encodeURIComponent(support.upiId)}&pn=${encodeURIComponent(support.payeeName)}&am=${amount}&cu=${support.currency}&tn=${encodeURIComponent(reference)}`
     : "";
+  const qr = {value: uri, level: "M" as const, marginSize: contrast ? 8 : 4, title: `Pay ₹${amount} to ${support.payeeName}`};
+  const preferred = app && app !== apps[0].value ? app : "any UPI app";
+
+  function saveQR() {
+    if (!canvas.current || !uri) return;
+    const link = document.createElement("a");
+    link.download = "meowsic-upi-qr.png";
+    link.href = canvas.current.toDataURL("image/png");
+    link.click();
+    toast.success("QR image saved");
+  }
+
+  async function confirm() {
+    if (!uri) return;
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.assign(uri);
+    } else if (!await copy(support.upiId, "UPI ID copied")) {
+      throw new Error("Clipboard unavailable");
+    }
+    const change = () => setPrepared(true);
+    if (!sweepPage({ at: {x: innerWidth / 2, y: innerHeight}, work: Promise.resolve(), change, colors: ["#FE0345", "#FF3B6B", "#1E6BFF"] })) change();
+  }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <section className="min-w-0" aria-label="Support Meowsic">
-        <AnimatePresence mode="wait" initial={false}>
-          {complete ? (
-            <motion.div key="thanks" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="liquid-glass space-y-5 rounded-[32px] p-8 text-center">
-              <Heart className="mx-auto fill-crimson text-crimson" size={44} />
-              <h2 tabIndex={-1} ref={node => node?.focus()} className="font-heading text-3xl font-bold tracking-display">Thank you for fueling Meowsic!</h2>
-              <CopyButton value={support.website} label="Copy Website Link" />
-              <Link className={primary} href="/">Back to Meowsic</Link>
-            </motion.div>
-          ) : (
-            <motion.div key="checkout" exit={{ opacity: 0 }}>
-              <div className="liquid-glass rounded-[32px] p-5 sm:p-7">
-                <h2 className="font-heading text-xl font-bold tracking-tight">Choose your amount</h2>
-                <div className="mb-5 mt-6 grid grid-cols-3 gap-2">
-                  {support.tiers.map(tier => (
-                    <button key={tier.id} aria-pressed={amount === tier.amount} title={tier.subtitle}
-                      onClick={() => setInput(String(tier.amount))}
-                      className="relative rounded-2xl border border-white/15 bg-white/5 py-3 transition-colors hover:bg-white/10">
-                      {amount === tier.amount && (
-                        <motion.span layoutId="tier" className="absolute -inset-px rounded-2xl border-2 border-[var(--coffee)] bg-yellow-400/10" />
-                      )}
-                      {"popular" in tier && tier.popular && (
-                        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--coffee)] px-2 py-0.5 text-[10px] font-bold text-black">Popular</span>
-                      )}
-                      <span className="block text-xl font-bold tabular-nums">₹{tier.amount}</span>
-                      <span className="text-xs text-zinc-300">{tier.label}</span>
+    <>
+      <header className="flex flex-wrap items-center justify-between gap-2 py-6">
+        <GlassButton asChild size="md" material="clear"><Link href="/" aria-label="Back to Meowsic"><ArrowLeft size={17} /><span className="hidden sm:inline">Back to Meowsic</span></Link></GlassButton>
+        <GlassBadge>Direct</GlassBadge>
+        <GlassPopover>
+          <GlassPopoverTrigger><CircleHelp size={17} /> How UPI works</GlassPopoverTrigger>
+          <GlassPopoverContent over="edge">
+            <GlassPopoverTitle>Direct UPI transfer</GlassPopoverTitle>
+            <p className="my-4 text-sm">Scan the QR or open the payment link on your phone. Check the recipient and amount in your UPI app before approving. Meowsic takes no platform fee and can’t verify payment status.</p>
+            <GlassPopoverClose variant="solid">Understood</GlassPopoverClose>
+          </GlassPopoverContent>
+        </GlassPopover>
+      </header>
+      <div className="my-10 text-center">
+        <span className="kicker"><Coffee size={17} /> Support Meowsic</span>
+        <h1 className="support-title my-4">Buy Me a Coffee</h1>
+        <p className="muted mb-6">Help keep Meowsic free, independent and ad-free.</p>
+        <div className="flex justify-center"><GlassTabs aria-label="Support method" size="lg" options={methods} value={method} onValueChange={setMethod} /></div>
+      </div>
+      {method === "info" ? (
+        <section className="panel mx-auto mb-16 max-w-xl space-y-4">
+          <h2 className="font-heading text-2xl font-bold">What your coffee funds</h2>
+          <p className="muted">Your contribution helps cover hosting, playback improvements, and testing new Android releases. Every listener gets the same features, with or without a tip.</p>
+          {support.internationalSupportUrl ? <GlassButton asChild material="clear"><a href={support.internationalSupportUrl}>Support with a card</a></GlassButton> : <p className="muted">Outside India? You can also help by sharing Meowsic.</p>}
+          <GlassButton material="clear" onClick={() => copy(support.website, "Website link copied")}>Copy Website Link</GlassButton>
+        </section>
+      ) : (
+        <div className="mb-16 grid items-start gap-6 lg:grid-cols-[1.12fr_1fr]">
+          <section className="panel payment space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading text-lg font-bold">Your contribution</h2>
+              <div className="flex items-baseline text-4xl font-bold tracking-tight tabular-nums">₹<GlassCounter follow value={valid ? amount : 0} locales="en-IN" /></div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 pt-3">
+              {support.tiers.map(tier => (
+                <div key={tier.id} className="relative">
+                  <GlassCard className="rounded-2xl">
+                    <button className="flex w-full flex-col items-center rounded-2xl py-5 aria-pressed:bg-crimson/25 aria-pressed:ring-2 aria-pressed:ring-crimson-soft"
+                      aria-pressed={amount === tier.amount} onClick={() => setInput(String(tier.amount))} title={tier.subtitle}>
+                      <span className="text-xl font-bold">₹{tier.amount}</span>
+                      <span className="mt-1 text-xs">{tier.label}</span>
                     </button>
-                  ))}
+                  </GlassCard>
+                  {"popular" in tier && <span className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2"><GlassBadge>Top</GlassBadge></span>}
                 </div>
-                <label className="block text-sm font-medium">
-                  Custom amount (₹)
-                  <input type="number" min={10} max={50000} step={1} inputMode="numeric" value={input}
-                    onChange={event => setInput(event.target.value)} aria-invalid={!valid} aria-describedby={valid ? undefined : "amount-error"}
-                    className={field + " tabular-nums"} />
-                </label>
-                {!valid && <p role="alert" id="amount-error" className="mt-2 text-sm text-rose-200">Enter a whole amount from ₹10 to ₹50,000.</p>}
-                <label className="mt-4 block text-sm font-medium">
-                  Note or name <span className="font-normal text-zinc-400">(optional)</span>
-                  <input maxLength={40} placeholder="Love the Liquid Glass UI!" value={customNote}
-                    onChange={event => setCustomNote(event.target.value)} className={field} />
-                </label>
-                <div className="mt-6 border-t border-white/15 pt-5 text-center">
-                  {upiUri ? (
-                    <>
-                      <div className="liquid-glass mx-auto w-fit max-w-full rounded-[22px] p-1.5">
-                        <div className="rounded-2xl bg-white p-4 shadow-2xl">
-                          <QRCodeSVG value={upiUri} size={208} level="M" includeMargin={false} title={`Pay ₹${amount} to ${support.payeeName}`} className="h-auto max-w-full" />
-                        </div>
-                      </div>
-                      <p className="mt-3 text-sm font-semibold">Scan with any UPI app</p>
-                      <div className="mb-5 mt-2 flex flex-wrap justify-center gap-1.5">
-                        {["GPay", "PhonePe", "Paytm", "BHIM"].map(app => <span key={app} className="rounded-full border border-white/15 px-2 py-1 text-xs text-zinc-300">{app}</span>)}
-                      </div>
-                      <a href={upiUri} className={primary}><Coffee size={18} /> Pay ₹{amount} via UPI App <ArrowUpRight size={18} /></a>
-                      <div className="mt-3"><CopyButton value={support.upiId} label={`Copy UPI ID · ${support.upiId}`} /></div>
-                    </>
-                  ) : !configured && (
-                    <div className="space-y-3">
-                      <QrCode aria-hidden className="mx-auto text-[var(--coffee)]" size={36} />
-                      <p className="text-sm text-zinc-300">UPI support is coming soon.</p>
-                      <button disabled className={primary + " opacity-60"}><Coffee size={18} /> UPI payments unavailable</button>
+              ))}
+            </div>
+            <RangeSlider label="Custom Coffee Amount (₹)" min={49} max={999} step={10} color="#FE0345"
+              value={valid ? Math.max(49, Math.min(999, amount)) : 49} showValue={false} onChange={v => setInput(String(v))} />
+            <Field name="amount" invalid={!valid} className={valid ? "" : "pb-8"}>
+              <FieldLabel className="mb-2 block text-sm">Exact amount (₹)</FieldLabel>
+              <GlassInput clearable clearLabel="Clear amount" inputMode="numeric" className="w-full" required placeholder="₹10 to ₹10,000" value={input} onValueChange={setInput} />
+              <GlassInputError hideAfter={0}>Enter ₹10–₹10,000 in whole rupees.</GlassInputError>
+            </Field>
+            <Field name="note">
+              <FieldLabel className="mb-2 block text-sm">Supporter note (optional)</FieldLabel>
+              <GlassInput className="w-full" clearable clearLabel="Clear note" maxLength={40} placeholder="Keep Meowsic ad-free!" value={note} onValueChange={value => setNote(value.replace(/[\uD800-\uDFFF]/gu, ""))} />
+            </Field>
+            <Switch label="Include my note in UPI reference" checked={include} onChange={setInclude} color="#FE0345" />
+            <GlassSelect label="Preferred UPI App" className="w-full!" options={apps} value={app} onValueChange={setApp} />
+            <Checkbox label="Show high-contrast QR border for dim screens" checked={contrast} onChange={setContrast} />
+          </section>
+          <section className="flex min-w-0 flex-col items-center gap-5 rounded-3xl px-2 py-8 text-center lg:sticky lg:top-6">
+            <h2 className="font-heading text-2xl font-bold">{support.payeeName}</h2>
+            {uri ? (
+              <>
+                <GlassCard live className="rounded-[30px] p-3">
+                  <QRCodeCanvas ref={canvas} {...qr} size={768} style={{width:"min(66vw, 256px)",height:"auto",borderRadius:16}} />
+                </GlassCard>
+                <div>
+                  <p className="mb-1 text-sm">Scan with {preferred}</p>
+                  <p className="font-mono text-sm break-all text-zinc-300 select-all">{support.upiId}</p>
+                </div>
+                <GlassButtonGroup aria-label="QR actions" size="md" material="clear">
+                  <GlassButtonGroupItem aria-label="Copy UPI ID" onClick={() => copy(support.upiId, "UPI ID copied")}><Copy /><GlassButtonGroupText>UPI ID</GlassButtonGroupText></GlassButtonGroupItem>
+                  <GlassButtonGroupItem aria-label="Download QR" onClick={saveQR}><Download /><GlassButtonGroupText>Save</GlassButtonGroupText></GlassButtonGroupItem>
+                  <GlassButtonGroupSeparator />
+                  <GlassButtonGroupItem aria-label="Expand QR" onClick={() => setExpanded(true)}><Expand /></GlassButtonGroupItem>
+                </GlassButtonGroup>
+                <GlassDialog open={expanded} onOpenChange={setExpanded}>
+                  <GlassDialogContent>
+                    <GlassDialogTitle>₹{amount} to {support.payeeName}</GlassDialogTitle>
+                    <div className="min-h-0 overflow-y-auto">
+                      <QRCodeCanvas {...qr} size={1024} style={{width:"100%",height:"auto",borderRadius:16}} />
                     </div>
-                  )}
-                  {support.internationalSupportUrl && <a className="mt-4 inline-block py-3 text-sm underline" href={support.internationalSupportUrl}>Outside India? Support with Card →</a>}
+                    <GlassDialogFooter><GlassDialogClose variant="solid">Close</GlassDialogClose></GlassDialogFooter>
+                  </GlassDialogContent>
+                </GlassDialog>
+                <p role="status" className="muted max-w-xs">{prepared ? "Check the recipient and amount before approving in your UPI app." : <>On mobile, choose {preferred} when prompted. On desktop, sliding copies the UPI ID.</>}</p>
+                <div className="w-full max-w-sm">
+                  <GlassSlideToConfirm size="md" pendingLabel="Opening UPI" successLabel="Ready to pay" errorLabel="Try again" resetAfter={2500}
+                    fillClassName="bg-[#FE0345]" onConfirm={confirm}>{`Slide to pay ₹${amount}`}</GlassSlideToConfirm>
                 </div>
-              </div>
-              {upiUri && <button className="mt-2 min-h-11 w-full rounded-full text-sm text-zinc-300 hover:text-white hover:underline" onClick={() => setComplete(true)}>I&apos;ve completed the payment</button>}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </section>
-    </MotionConfig>
+                <GlassActionButton size="lg" material="tinted" className="bg-[#FE0345] text-white" icon={<Copy />}
+                  pendingLabel="Copying…" successLabel="Copied" errorLabel="Try again" resetAfter={2500}
+                  onAction={async () => { if (!await copy(uri, "UPI link copied")) throw new Error("Clipboard unavailable"); }}>Copy UPI Link</GlassActionButton>
+              </>
+            ) : (
+              <GlassCard className="max-w-xs rounded-[28px] p-8">
+                <QrCode className="mx-auto mb-5 text-sky-200" size={56} />
+                <p role="status">{configured ? "Enter a valid amount to generate your QR." : "UPI payments are currently unavailable."}</p>
+                {!configured && <GlassButton className="mt-6" material="clear" onClick={() => setMethod("info")}>Other ways to help</GlassButton>}
+              </GlassCard>
+            )}
+          </section>
+        </div>
+      )}
+    </>
   );
 }

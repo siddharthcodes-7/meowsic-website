@@ -1,24 +1,13 @@
-# Meowsic Website
+# Meowsic website
 
-The official landing and download website for **[Meowsic](https://github.com/siddharthcodes-7/meowsic)** — a free, open-source, ad-free Android music player built with Kotlin and Jetpack Compose.
+[meowsicx.vercel.app](https://meowsicx.vercel.app/) is the download and support site for [Meowsic for Android](https://github.com/siddharthcodes-7/meowsic).
 
-## Highlights
+- The homepage has three playable previews, theme switching, a release inspector and an audio lab. Volume, bass, theme and the sleep timer affect the browser demo. Codec, crossfade, pinning, caching, gapless playback, normalization and OTA preferences illustrate the Android settings. Browser selections last for this visit.
+- [Support](https://meowsicx.vercel.app/support) builds the QR and app link locally. Set a complete UPI ID in `src/config/support.ts` to enable payments. The preferred app changes the instructions. The phone chooses the handler for the standard UPI link. The site never confirms a transfer.
+- [version.json](https://meowsicx.vercel.app/version.json) supplies the version, changelog and release APK URL. Keep `public/version.json` in sync with the Android release.
 
-- **Liquid Glass Design:** Showcases Meowsic's obsidian Liquid Glass aesthetic, prismatic edge refraction logo, and floating glass UI chrome.
-- **App Showcase:** Highlights the redesigned Home feed, Search & mood discovery, Library, and switchable Now Playing themes (**Liquid Glass Frosted**, **Full-Bleed Ambient**, and **AMOLED Classic**).
-- **Direct APK Download:** One-click access to the latest Android release from the main [Meowsic repository](https://github.com/siddharthcodes-7/meowsic/releases).
+## Local build
 
-## Tech Stack
+Use Node.js and npm. Run `npm ci`, `npx tsc --noEmit`, then `npm run build`. Use `npm start` to preview the production build.
 
-- **Framework:** Next.js 15 (App Router) & TypeScript
-- **Styling & Motion:** Tailwind CSS, Framer Motion, Lucide React
-- **3D / WebGL:** Three.js (`LiquidGlassLogo`)
-- **Deployment:** Vercel
-
-## Run Locally
-
-```bash
-git clone [https://github.com/siddharthcodes-7/meowsic-website.git](https://github.com/siddharthcodes-7/meowsic-website.git)
-cd meowsic-website
-npm install
-npm run dev
+The site uses Next.js 15, React 19, TypeScript, Tailwind CSS 4 and Lucide. The [Liquid Glass UI kit](https://github.com/bilalgursen/liquid-glass) is vendored under `src/components/liquid-glass` with its [MIT license](Liquid-Glass-LICENSE.txt). Keep the UI SDK packages pinned together. The extracted reference project is excluded from builds and version control.

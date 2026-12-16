@@ -10,6 +10,7 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  { ignores: ["artifacts/**", "src/components/liquid-glass/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

@@ -46,6 +46,7 @@ export function useVersionInfo(initial: VersionInfo = FALLBACK_VERSION): Version
       .then((data: Partial<VersionInfo> | null) => {
         if (cancelled || !data || typeof data.versionName !== "string") return;
         setVersion({
+          ...data,
           versionCode: typeof data.versionCode === "number" ? data.versionCode : initial.versionCode,
           versionName: data.versionName,
           changelog: typeof data.changelog === "string" ? data.changelog : initial.changelog,
