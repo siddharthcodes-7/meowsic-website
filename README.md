@@ -2,7 +2,7 @@
 
 [meowsicx.vercel.app](https://meowsicx.vercel.app/) is the download and support site for [Meowsic for Android](https://github.com/siddharthcodes-7/meowsic).
 
-- The homepage has a particle logo, a direct APK download, an install guide and an interactive phone preview. Tap play to hear a demo track. Visitors can pause the particles, and the page respects reduced motion.
+- The homepage has a particle logo, a direct APK download, an install guide and an interactive phone preview. The seven covers in `public/covers` use three instrumental samples for playback and downloads. Favourites and the playlist reset when the preview closes. Visitors can pause the particles, and the page respects reduced motion.
 - [Support](https://meowsicx.vercel.app/support) builds the QR and app link locally. The preset buttons, amount slider and custom input all update the same payment link. Payment details live in `src/config/support.ts`. The phone chooses the handler for the standard UPI link. The site never confirms a transfer.
 - [version.json](https://meowsicx.vercel.app/version.json) supplies the version, changelog and release APK URL. Keep `public/version.json` in sync with the Android release.
 
