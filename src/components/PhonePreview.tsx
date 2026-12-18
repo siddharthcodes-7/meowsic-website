@@ -215,7 +215,7 @@ function Phone() {
               <h2>{screen === "Home" ? "Start listening" : screen}</h2>
               <button aria-label="Show player" onClick={() => setScreen("Now playing")}><ChevronDown /></button>
             </div>
-            {screen === "Search" && <input type="search" aria-label="Search tracks" placeholder="Search songs or artists" value={query} onChange={e => setQuery(e.target.value)} />}
+            {screen === "Search" && <input type="search" aria-label="Search tracks" placeholder="Search songs or artists" maxLength={80} value={query} onChange={e => setQuery(e.target.value)} />}
             {screen === "Library" && (
               <div className="collections">
                 {["Favourites", "My playlist"].map(name => <button key={name} aria-pressed={collection === name}

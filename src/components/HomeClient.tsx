@@ -19,7 +19,7 @@ export default function HomeClient({ initialVersion }: { initialVersion: Version
       <p className="intro">Music and podcasts for Android. No ads, no subscription.</p>
       <div className="actions">
         <GlassButton asChild size="lg" material="tinted" className="primary" icon={<Download />} iconPosition="start">
-          <a href={href} download="Meowsic-release.apk">Download for Android</a>
+          <a href={href} download="Meowsic-release.apk" rel="noopener noreferrer">Download for Android</a>
         </GlassButton>
         <PhonePreview />
       </div>
@@ -38,7 +38,7 @@ export default function HomeClient({ initialVersion }: { initialVersion: Version
               </ol>
               <h2 className="font-semibold">What’s new in v{version.versionName}</h2>
               <p className="text-white/75">{version.changelog}</p>
-              <a className="quiet-link underline" href={repository + "/releases"}>All releases <ArrowUpRight size={15} /></a>
+              <a className="quiet-link underline" href={repository + "/releases"} rel="noopener noreferrer">All releases <ArrowUpRight size={15} /></a>
             </div>
             <GlassDialogFooter>
               <GlassDialogClose>Close</GlassDialogClose>

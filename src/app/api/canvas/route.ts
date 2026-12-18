@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import {
+  createRateLimiter,
+  getClientIp,
+  isSafeHttpsUrl,
+  isValidCountryCode,
+  isValidSpotifyTrackId,
+  isValidYouTubeId,
+  sanitizeTextParam,
+} from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -24,6 +33,17 @@ interface OdesliInfo {
 type JsonMap = Record<string, unknown>;
 
 const UPSTREAM_TIMEOUT_MS = 3500;
+const MAX_JSON_BYTES = 512 * 1024;
+const MAX_PROTOBUF_BYTES = 128 * 1024;
+const ALLOWED_MODES = new Set(["both", "artwork", "canvas"]);
+const APPLE_MUSIC_HOSTS = ["music.apple.com", "itunes.apple.com"] as const;
+const SPOTIFY_CANVAS_HOSTS = ["canvaz.scdn.co"] as const;
+
+const canvasRateLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 60,
+  maxEntries: 2000,
+});
 
 const BRACKET_NOISE =
   /\s*[(\[](?:from\s+["']?[^)\]]*["']?|official\s*(?:music\s*)?video|official\s*audio|lyric(?:al|s)?(?:\s*video)?|full\s*(?:video|song|audio)|audio|hd|4k|visualizer|remastered|explicit|clean|slowed.*|reverb.*|sped\s*up.*|feat\.?[^)\]]*|ft\.?[^)\]]*|with\s+lyrics)[)\]]/gi;
@@ -89,6 +109,39 @@ function buildTitleVariants(rawTitle: string): string[] {
   return variants;
 }
 
+async function readBodyLimited(res: Response, maxBytes: number): Promise<Buffer | null> {
+  const headerLen = res.headers.get("content-length");
+  if (headerLen && Number(headerLen) > maxBytes) {
+    await res.body?.cancel().catch(() => {});
+    return null;
+  }
+
+  if (!res.body) {
+    const ab = await res.arrayBuffer();
+    return ab.byteLength <= maxBytes ? Buffer.from(ab) : null;
+  }
+
+  const reader = res.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks);
+  } catch {
+    return null;
+  }
+}
+
 async function fetchJsonSafe(
   url: string,
   init?: RequestInit,
@@ -97,9 +150,15 @@ async function fetchJsonSafe(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { ...init, signal: controller.signal });
+    const res = await fetch(url, {
+      ...init,
+      redirect: "error",
+      signal: controller.signal,
+    });
     if (!res.ok) return { status: res.status, data: null };
-    const parsed: unknown = await res.json().catch(() => null);
+    const body = await readBodyLimited(res, MAX_JSON_BYTES);
+    if (!body) return { status: res.status, data: null };
+    const parsed: unknown = JSON.parse(body.toString("utf8"));
     return { status: res.status, data: asJsonMap(parsed) };
   } catch {
     return { status: 0, data: null };
@@ -128,7 +187,13 @@ async function resolveViaOdesli(videoId: string, country: string): Promise<Odesl
   const entities = asJsonMap(data?.entitiesByUniqueId);
   const entity = entityId ? asJsonMap(entities?.[entityId]) : null;
 
-  const appleMusicUrl = asString(asJsonMap(links.appleMusic)?.url);
+  const rawAppleMusicUrl = asString(asJsonMap(links.appleMusic)?.url);
+  const appleMusicUrl = isSafeHttpsUrl(rawAppleMusicUrl, {
+    allowedHosts: APPLE_MUSIC_HOSTS,
+    maxLength: 512,
+  })
+    ? rawAppleMusicUrl
+    : null;
 
   return {
     spotifyTrackId,
@@ -157,7 +222,7 @@ function generateTotp(secretBytes: Buffer, timestampSec: number): string {
 
 async function getSpotifyAccessToken(): Promise<string | null> {
   const spDc = process.env.SPOTIFY_SP_DC?.trim();
-  if (!spDc) return null;
+  if (!spDc || /[\r\n]/.test(spDc)) return null;
 
   if (cachedSpotifyToken && Date.now() < cachedSpotifyToken.expiresAt - 60_000) {
     return cachedSpotifyToken.token;
@@ -165,10 +230,11 @@ async function getSpotifyAccessToken(): Promise<string | null> {
 
   // Optional env-configured TOTP secret so rotating secrets can be updated in Vercel without code changes
   const totpSecretHex = process.env.SPOTIFY_TOTP_SECRET_HEX?.trim();
-  const totpVer = process.env.SPOTIFY_TOTP_VER?.trim() || "5";
+  const rawTotpVer = process.env.SPOTIFY_TOTP_VER?.trim() || "5";
+  const totpVer = /^\d{1,4}$/.test(rawTotpVer) ? rawTotpVer : "5";
 
   let tokenUrl = "https://open.spotify.com/get_access_token?reason=transport&productType=web_player";
-  if (totpSecretHex) {
+  if (totpSecretHex && /^[0-9a-fA-F]{20,256}$/.test(totpSecretHex) && totpSecretHex.length % 2 === 0) {
     const serverTimeRes = await fetchJsonSafe(
       "https://open.spotify.com/api/server-time",
       undefined,
@@ -241,6 +307,7 @@ function encodeCanvasRequestProtobuf(trackUri: string): Uint8Array {
 }
 
 async function fetchDirectSpotifyCanvasByTrackId(token: string, trackId: string): Promise<string | null> {
+  if (!isValidSpotifyTrackId(trackId)) return null;
   const body = encodeCanvasRequestProtobuf(`spotify:track:${trackId}`);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
@@ -254,12 +321,18 @@ async function fetchDirectSpotifyCanvasByTrackId(token: string, trackId: string)
         "User-Agent": "Spotify/8.9.0 Android/34",
       },
       body: Buffer.from(body),
+      redirect: "error",
       signal: controller.signal,
     });
     if (!res.ok) return null;
-    const raw = Buffer.from(await res.arrayBuffer()).toString("utf8");
+    const rawBuf = await readBodyLimited(res, MAX_PROTOBUF_BYTES);
+    if (!rawBuf) return null;
+    const raw = rawBuf.toString("utf8");
     const match = raw.match(/https:\/\/canvaz\.scdn\.co\/[^\x00-\x20"']+\.mp4/);
-    return match ? match[0] : null;
+    if (!match) return null;
+    return isSafeHttpsUrl(match[0], { allowedHosts: SPOTIFY_CANVAS_HOSTS, maxLength: 512 })
+      ? match[0]
+      : null;
   } catch {
     return null;
   } finally {
@@ -278,11 +351,11 @@ function pickAnimatedArtworkPayload(
     asString(data.animated) ||
     asString(data.videoUrlVertical) ||
     asString(data.animatedVertical);
-  if (candidate && candidate.startsWith("https://")) {
+  if (isSafeHttpsUrl(candidate)) {
     const preview = asString(data.static);
     return {
       videoUrl: candidate,
-      previewImageUrl: preview && preview.startsWith("https://") ? preview : null,
+      previewImageUrl: isSafeHttpsUrl(preview) ? preview : null,
     };
   }
   return null;
@@ -297,7 +370,7 @@ async function fetchBoiduAnimatedArtwork(
   const topVariants = variants.slice(0, 2);
 
   const requests: Promise<{ videoUrl: string; previewImageUrl: string | null } | null>[] = [];
-  if (appleMusicUrl && appleMusicUrl.startsWith("https://")) {
+  if (isSafeHttpsUrl(appleMusicUrl, { allowedHosts: APPLE_MUSIC_HOSTS, maxLength: 512 })) {
     requests.push(
       fetchJsonSafe(
         `https://artwork.boidu.dev/?url=${encodeURIComponent(appleMusicUrl)}`,
@@ -335,7 +408,7 @@ async function fetchBoiduCanvas(variants: string[], artist: string): Promise<str
         UPSTREAM_TIMEOUT_MS,
       );
       const videoUrl = asString(data?.videoUrl);
-      return videoUrl && videoUrl.startsWith("https://") ? videoUrl : null;
+      return isSafeHttpsUrl(videoUrl) ? videoUrl : null;
     }),
   );
 
@@ -389,15 +462,35 @@ async function resolveSpotifyCanvas(
 }
 
 export async function GET(req: NextRequest) {
+  const rateLimit = canvasRateLimiter(getClientIp(req.headers));
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { found: false },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const videoId = searchParams.get("videoId")?.trim() ?? "";
-  const rawTitle = searchParams.get("title")?.trim() ?? "";
-  const rawArtist = searchParams.get("artist")?.trim() ?? "";
+  const rawTitle = sanitizeTextParam(searchParams.get("title"), 160);
+  const rawArtist = sanitizeTextParam(searchParams.get("artist"), 120);
   const mode = (searchParams.get("mode")?.trim() || "both").toLowerCase();
   const country = (searchParams.get("country")?.trim() || "IN").toUpperCase();
 
+  if (videoId && !isValidYouTubeId(videoId)) {
+    return NextResponse.json({ found: false }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!ALLOWED_MODES.has(mode) || !isValidCountryCode(country)) {
+    return NextResponse.json({ found: false }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   if (!rawTitle && !videoId) {
-    return NextResponse.json({ found: false }, { status: 400 });
+    return NextResponse.json({ found: false }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
   const fastCleanTitle = cleanTitle(rawTitle);

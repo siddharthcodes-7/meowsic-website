@@ -19,7 +19,7 @@ export default function Stage({ children, coffee = false }: { children: ReactNod
           Meowsic
         </Link>
         <nav aria-label="Main">
-          <a className="quiet-link source" href={repository}>GitHub <ArrowUpRight size={15} /></a>
+          <a className="quiet-link source" href={repository} rel="noopener noreferrer">GitHub <ArrowUpRight size={15} /></a>
           {coffee ? (
             <GlassButton asChild icon={<ArrowLeft />} iconPosition="start">
               <Link href="/">Back home</Link>
@@ -36,8 +36,8 @@ export default function Stage({ children, coffee = false }: { children: ReactNod
         {children}
       </main>
       <footer className="edge">
-        <a className="quiet-link" href="https://github.com/siddharthcodes-7">Surya Siddharth - DEV</a>
-        <a className="quiet-link mobile-source" href={repository}>GitHub <ArrowUpRight size={14} /></a>
+        <a className="quiet-link" href="https://github.com/siddharthcodes-7" rel="noopener noreferrer">Surya Siddharth - DEV</a>
+        <a className="quiet-link mobile-source" href={repository} rel="noopener noreferrer">GitHub <ArrowUpRight size={14} /></a>
         <button className="motion-button quiet-link" onClick={() => setPaused(!paused)}
           aria-label={paused ? "Resume motion" : "Pause motion"} title={paused ? "Resume motion" : "Pause motion"}>
           {paused ? <Play size={15} /> : <Pause size={15} />}

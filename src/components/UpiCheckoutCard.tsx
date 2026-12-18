@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Coffee, Copy, Download, Expand, QrCode } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { SUPPORT_CONFIG as support } from "@/config/support";
+import { isSafeHttpsUrl, sanitizeTextParam } from "@/lib/security";
 import { GlassButton } from "./liquid-glass";
 import { RangeSlider } from "./liquid-glass/controls/RangeSlider";
 import {
@@ -28,7 +29,11 @@ export default function UpiCheckoutCard() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const amount = Number(input);
   const valid = /^\d+$/.test(input) && amount >= 10 && amount <= 10000;
-  const reference = note.trim() ? "Meowsic Coffee - " + note.trim() : "Meowsic Coffee";
+  const cleanNote = sanitizeTextParam(note, 40);
+  const reference = cleanNote ? "Meowsic Coffee - " + cleanNote : "Meowsic Coffee";
+  const safeSupportUrl = isSafeHttpsUrl(support.internationalSupportUrl)
+    ? support.internationalSupportUrl
+    : null;
   const query = new URLSearchParams({
     pa: support.upiId, pn: support.payeeName, am: String(amount), cu: support.currency, tn: reference,
   });
@@ -65,7 +70,7 @@ export default function UpiCheckoutCard() {
         </div>
         <div className="fields">
           <label>Custom amount
-            <span className="rupees"><input inputMode="numeric" autoComplete="off" value={input} onChange={e => enterAmount(e.target.value)}
+            <span className="rupees"><input inputMode="numeric" autoComplete="off" maxLength={5} value={input} onChange={e => enterAmount(e.target.value)}
               aria-label="Custom amount in rupees" aria-invalid={!valid} aria-describedby={valid ? undefined : "amount-error"} /></span>
           </label>
           <label>Note (optional)
@@ -112,8 +117,8 @@ export default function UpiCheckoutCard() {
           <Copy size={14} /> {support.upiId}
         </button>
       </div>
-      {support.internationalSupportUrl && (
-        <a className="quiet-link" href={support.internationalSupportUrl}>Support by card ↗</a>
+      {safeSupportUrl && (
+        <a className="quiet-link" href={safeSupportUrl} target="_blank" rel="noopener noreferrer">Support by card ↗</a>
       )}
     </section>
   );

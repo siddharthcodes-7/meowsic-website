@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sanitizeApkDownloadUrl, sanitizeTextParam } from "./security";
 
 export interface VersionInfo {
   versionCode: number;
@@ -22,16 +23,12 @@ export const FALLBACK_VERSION: VersionInfo = {
   forceUpdate: false,
 };
 
-/** Resolves a safe download href, falling back to the GitHub Release APK while placeholder URLs exist. */
+/** Resolves a safe download href, allowlisting only the official GitHub repo release or a root .apk. */
 export function resolveDownloadTarget(apkUrl?: string): {
   href: string;
   isLocalApk: boolean;
 } {
-  if (!apkUrl || apkUrl.includes("YOUR_USERNAME")) {
-    return { href: DEFAULT_APK_URL, isLocalApk: false };
-  }
-  const isLocalApk = apkUrl.startsWith("/") && apkUrl.toLowerCase().endsWith(".apk");
-  return { href: apkUrl, isLocalApk };
+  return sanitizeApkDownloadUrl(apkUrl, DEFAULT_APK_URL);
 }
 
 /** Fetches /version.json without caching so web CTAs and Android OTA stay synchronized. */
@@ -45,12 +42,18 @@ export function useVersionInfo(initial: VersionInfo = FALLBACK_VERSION): Version
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Partial<VersionInfo> | null) => {
         if (cancelled || !data || typeof data.versionName !== "string") return;
+        const safeVersionName = sanitizeTextParam(data.versionName, 32);
+        if (!safeVersionName) return;
+        const safeChangelog = sanitizeTextParam(data.changelog, 1000);
+        const safeApk = sanitizeApkDownloadUrl(data.apkUrl, initial.apkUrl);
         setVersion({
-          ...data,
-          versionCode: typeof data.versionCode === "number" ? data.versionCode : initial.versionCode,
-          versionName: data.versionName,
-          changelog: typeof data.changelog === "string" ? data.changelog : initial.changelog,
-          apkUrl: typeof data.apkUrl === "string" ? data.apkUrl : initial.apkUrl,
+          versionCode:
+            typeof data.versionCode === "number" && Number.isFinite(data.versionCode)
+              ? data.versionCode
+              : initial.versionCode,
+          versionName: safeVersionName,
+          changelog: safeChangelog || initial.changelog,
+          apkUrl: safeApk.href,
           forceUpdate: Boolean(data.forceUpdate),
         });
       })
