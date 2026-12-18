@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://meowsicx.vercel.app"),
   title: "Meowsic — Liquid Glass Music Player for Android",
   description:
-    "A weightless Android music player crafted with iOS 26–inspired Liquid Glass optics, Media3 ExoPlayer Opus streaming, 4-layer instant caching, and three switchable Now Playing worlds.",
+    "Listen to music and podcasts on Android with Meowsic. Free, ad-free and built independently.",
   keywords: [
     "Meowsic",
     "Android music player",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     url: "/",
     title: "Meowsic — Liquid Glass Music Player for Android",
     description:
-      "Refracting Liquid Glass navigation, Media3 ExoPlayer Opus streaming, 4-layer instant caching, and three switchable Now Playing themes.",
+      "A free Android music player with podcasts, offline listening and no ads.",
     images: [
       {
         url: "/meowsic-logo.png",
@@ -62,11 +62,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="font-body bg-[#000000] text-[#F5F5F7] antialiased selection:bg-[#FE0345]/30">
+      <body className="font-body antialiased selection:bg-sky-300/25">
         <GlassStyles />
         {children}
         <GlassToaster side="bottom" align="end" />

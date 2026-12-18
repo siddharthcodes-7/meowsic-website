@@ -1,76 +1,80 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useVersionInfo, type VersionInfo } from "@/lib/version";
-import { setGlassTempo } from "./liquid-glass";
-import { toast } from "./liquid-glass/glass-toast";
-import Navbar from "./Navbar";
-import Hero from "./Hero";
-import Player, { tracks } from "./Player";
-import AudioLab from "./AudioLab";
-import Explore from "./Explore";
-import DownloadFooter from "./DownloadFooter";
+import { useState } from "react";
+import { ArrowUpRight, Download, Pause, Play, RotateCcw, X } from "lucide-react";
+import { useVersionInfo, resolveDownloadTarget, type VersionInfo } from "@/lib/version";
+import Stage, { repository } from "./Stage";
+import { GlassButton } from "./liquid-glass";
+import {
+  GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription,
+  GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger,
+} from "./liquid-glass/glass-dialog";
+
+function Preview() {
+  const [playing, setPlaying] = useState(true);
+  const [ended, setEnded] = useState(false);
+  return (
+    <GlassDialog>
+      <GlassDialogTrigger size="lg" icon={<Play fill="currentColor" />} iconPosition="start">See the app</GlassDialogTrigger>
+      <GlassDialogContent className="preview">
+        <div className="flex items-center justify-between">
+          <GlassDialogTitle>Inside Meowsic</GlassDialogTitle>
+          <GlassDialogClose aria-label="Close preview" className="px-3!"><X size={19} /></GlassDialogClose>
+        </div>
+        <GlassDialogDescription className="sr-only">Browse the music library and see Now Playing change from cover art to a full-screen video.</GlassDialogDescription>
+        <button className="film" aria-label={ended ? "Replay preview" : playing ? "Pause preview" : "Play preview"}
+          onClick={event => {
+            const video = event.currentTarget.querySelector("video")!;
+            if (video.paused) void video.play();
+            else video.pause();
+          }}>
+          <video autoPlay playsInline muted src="/meowsic-preview.mp4" width={486} height={1000}
+            onPlay={() => { setPlaying(true); setEnded(false); }}
+            onPause={() => setPlaying(false)} onEnded={() => setEnded(true)} />
+          <span className={playing ? "playing" : ""}>{ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}</span>
+        </button>
+      </GlassDialogContent>
+    </GlassDialog>
+  );
+}
 
 export default function HomeClient({ initialVersion }: { initialVersion: VersionInfo }) {
   const version = useVersionInfo(initialVersion);
-  const audio = useRef<HTMLAudioElement>(null);
-  const context = useRef<AudioContext | null>(null);
-  const filter = useRef<BiquadFilterNode | null>(null);
-  const [track, setTrack] = useState(0);
-  const [theme, setTheme] = useState("frosted");
-  const [volume, setVolume] = useState(65);
-  const [bass, setBass] = useState(15);
-
-  useEffect(() => {
-    setGlassTempo("quick");
-    return () => { void context.current?.close(); };
-  }, []);
-  useEffect(() => {
-    if (audio.current) audio.current.volume = volume / 100;
-    if (filter.current) filter.current.gain.value = bass * 0.12;
-  }, [volume, bass]);
-
-  async function play(index = track) {
-    const el = audio.current;
-    if (!el) return;
-    if (index !== track) {
-      setTrack(index);
-      el.src = tracks[index].src;
-    }
-    try {
-      if (!filter.current && window.AudioContext) {
-        const ctx = new AudioContext();
-        context.current = ctx;
-        const node = ctx.createBiquadFilter();
-        node.type = "lowshelf";
-        node.frequency.value = 180;
-        node.gain.value = bass * 0.12;
-        ctx.createMediaElementSource(el).connect(node).connect(ctx.destination);
-        filter.current = node;
-      }
-      if (context.current?.state === "suspended") await context.current.resume();
-      await el.play();
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Couldn’t play this preview. Try again.");
-    }
-  }
-
+  const { href } = resolveDownloadTarget(version.apkUrl);
   return (
-    <div id="home" className="overflow-x-clip">
-      <div className="relative isolate">
-        <div className="sky" aria-hidden />
-        <Navbar release={"v" + version.versionName} />
-        <main>
-          <section className="wrap hero">
-            <Hero version={version} />
-            <Player {...{ track, play, audio, theme, setTheme }} />
-          </section>
-          <Explore onTrack={index => { void play(index); document.getElementById("player")?.scrollIntoView({block:"center"}); }}>
-            <AudioLab {...{ volume, setVolume, bass, setBass, theme, setTheme }} stop={() => audio.current?.pause()} />
-          </Explore>
-        </main>
+    <Stage>
+      <h1>Music, <em>uninterrupted.</em></h1>
+      <p className="intro">Music and podcasts for Android. No ads, no subscription.</p>
+      <div className="actions">
+        <GlassButton asChild size="lg" material="tinted" className="primary" icon={<Download />} iconPosition="start">
+          <a href={href} download="Meowsic-release.apk">Download for Android</a>
+        </GlassButton>
+        <Preview />
       </div>
-      <DownloadFooter />
-    </div>
+      <div className="release">
+        <span>v{version.versionName}</span><span aria-hidden>·</span>
+        <GlassDialog>
+          <GlassDialogTrigger asChild><button className="quiet-link">Install guide <ArrowUpRight size={14} /></button></GlassDialogTrigger>
+          <GlassDialogContent className="guide">
+            <GlassDialogTitle>Install Meowsic on Android</GlassDialogTitle>
+            <GlassDialogDescription>For Android 10 and later</GlassDialogDescription>
+            <div className="min-h-0 space-y-4 overflow-y-auto leading-relaxed text-left">
+              <ol className="list-decimal space-y-2 pl-5">
+                <li>Download Meowsic-release.apk from the official GitHub release.</li>
+                <li>Open the file. If prompted, allow installs from this browser in Settings.</li>
+                <li>Tap Install. You can turn the permission off again afterward.</li>
+              </ol>
+              <h2 className="font-semibold">What’s new in v{version.versionName}</h2>
+              <p className="text-white/75">{version.changelog}</p>
+              <a className="quiet-link underline" href={repository + "/releases"}>All releases <ArrowUpRight size={15} /></a>
+            </div>
+            <GlassDialogFooter>
+              <GlassDialogClose>Close</GlassDialogClose>
+              <GlassDialogClose variant="solid" onClick={() => location.assign(href)}>Download APK</GlassDialogClose>
+            </GlassDialogFooter>
+          </GlassDialogContent>
+        </GlassDialog>
+      </div>
+    </Stage>
   );
 }
