@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Download, Pause, Play, RotateCcw, X } from "lucide-react";
+import PhonePreview from "./PhonePreview";
+import { ArrowUpRight, Download } from "lucide-react";
 import { useVersionInfo, resolveDownloadTarget, type VersionInfo } from "@/lib/version";
 import Stage, { repository } from "./Stage";
 import { GlassButton } from "./liquid-glass";
@@ -9,34 +9,6 @@ import {
   GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription,
   GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger,
 } from "./liquid-glass/glass-dialog";
-
-function Preview() {
-  const [playing, setPlaying] = useState(true);
-  const [ended, setEnded] = useState(false);
-  return (
-    <GlassDialog>
-      <GlassDialogTrigger size="lg" icon={<Play fill="currentColor" />} iconPosition="start">See the app</GlassDialogTrigger>
-      <GlassDialogContent className="preview">
-        <div className="flex items-center justify-between">
-          <GlassDialogTitle>Inside Meowsic</GlassDialogTitle>
-          <GlassDialogClose aria-label="Close preview" className="px-3!"><X size={19} /></GlassDialogClose>
-        </div>
-        <GlassDialogDescription className="sr-only">Browse the music library and see Now Playing change from cover art to a full-screen video.</GlassDialogDescription>
-        <button className="film" aria-label={ended ? "Replay preview" : playing ? "Pause preview" : "Play preview"}
-          onClick={event => {
-            const video = event.currentTarget.querySelector("video")!;
-            if (video.paused) void video.play();
-            else video.pause();
-          }}>
-          <video autoPlay playsInline muted src="/meowsic-preview.mp4" width={486} height={1000}
-            onPlay={() => { setPlaying(true); setEnded(false); }}
-            onPause={() => setPlaying(false)} onEnded={() => setEnded(true)} />
-          <span className={playing ? "playing" : ""}>{ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}</span>
-        </button>
-      </GlassDialogContent>
-    </GlassDialog>
-  );
-}
 
 export default function HomeClient({ initialVersion }: { initialVersion: VersionInfo }) {
   const version = useVersionInfo(initialVersion);
@@ -49,7 +21,7 @@ export default function HomeClient({ initialVersion }: { initialVersion: Version
         <GlassButton asChild size="lg" material="tinted" className="primary" icon={<Download />} iconPosition="start">
           <a href={href} download="Meowsic-release.apk">Download for Android</a>
         </GlassButton>
-        <Preview />
+        <PhonePreview />
       </div>
       <div className="release">
         <span>v{version.versionName}</span><span aria-hidden>·</span>

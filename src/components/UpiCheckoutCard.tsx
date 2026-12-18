@@ -1,18 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowUpRight, Coffee, Copy, Download, QrCode, Star } from "lucide-react";
+import { Coffee, Copy, Download, Expand, QrCode } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { SUPPORT_CONFIG as support } from "@/config/support";
 import { GlassButton } from "./liquid-glass";
+import { RangeSlider } from "./liquid-glass/controls/RangeSlider";
 import {
   GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription,
   GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger,
 } from "./liquid-glass/glass-dialog";
 import { toast } from "./liquid-glass/glass-toast";
-import { repository } from "./Stage";
-
-const configured = /^[\w.-]+@[\w.-]+$/.test(support.upiId) && !support.upiId.startsWith("YOUR_");
 
 async function copy(value: string, message: string) {
   try {
@@ -23,21 +21,9 @@ async function copy(value: string, message: string) {
   }
 }
 
-function OtherWays() {
-  return (
-    <div className="actions">
-      <GlassButton asChild size="lg" material="tinted" className="primary" icon={<Star />} iconPosition="start">
-        <a href={repository}>Star on GitHub</a>
-      </GlassButton>
-      <GlassButton size="lg" icon={<Copy />} iconPosition="start" onClick={() => copy(support.website, "Meowsic link copied")}>
-        Copy website link
-      </GlassButton>
-    </div>
-  );
-}
-
-function Checkout() {
+export default function UpiCheckoutCard() {
   const [input, setInput] = useState(String(support.tiers[1].amount));
+  const [limit, setLimit] = useState(1000);
   const [note, setNote] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const amount = Number(input);
@@ -48,8 +34,14 @@ function Checkout() {
   });
   const uri = valid ? "upi://pay?" + query.toString().replaceAll("+", "%20") : "";
 
+  // Only typing and presets change the scale. Dragging never moves the endpoints.
+  function enterAmount(value: string) {
+    setInput(value);
+    setLimit(Number(value) > 1000 ? 10000 : 1000);
+  }
+
   function saveQR() {
-    if (!canvas.current || !uri) return;
+    if (!canvas.current || !valid) return;
     const link = document.createElement("a");
     link.download = "meowsic-upi-qr.png";
     link.href = canvas.current.toDataURL("image/png");
@@ -58,65 +50,71 @@ function Checkout() {
 
   return (
     <section aria-label="Pay by UPI" className="checkout">
-      <div className="amounts">
-        {support.tiers.map(tier => (
-          <GlassButton key={tier.id} size="lg" title={tier.label} aria-pressed={amount === tier.amount}
-            material={amount === tier.amount ? "tinted" : "clear"} className={amount === tier.amount ? "primary" : ""}
-            onClick={() => setInput(String(tier.amount))}>₹{tier.amount}</GlassButton>
-        ))}
+      <div className="contribution">
+        <div className="amounts">
+          {support.tiers.map(tier => (
+            <GlassButton key={tier.id} size="lg" title={tier.label} aria-pressed={amount === tier.amount}
+              material={amount === tier.amount ? "tinted" : "clear"} className={amount === tier.amount ? "primary" : ""}
+              onClick={() => enterAmount(String(tier.amount))}>₹{tier.amount}</GlassButton>
+          ))}
+        </div>
+        <div className="amount-slider">
+          <RangeSlider label="Amount (₹)" min={10} max={limit} step={1} value={valid ? amount : 10}
+            size="lg" color="#a7c8ff" restFrost={0.58} showValue={false} onChange={v => setInput(String(v))} />
+          <div aria-hidden className="flex justify-between text-xs text-slate-300"><span>₹10</span><span>₹{limit.toLocaleString("en-IN")}</span></div>
+        </div>
+        <div className="fields">
+          <label>Custom amount
+            <span className="rupees"><input inputMode="numeric" autoComplete="off" value={input} onChange={e => enterAmount(e.target.value)}
+              aria-label="Custom amount in rupees" aria-invalid={!valid} aria-describedby={valid ? undefined : "amount-error"} /></span>
+          </label>
+          <label>Note (optional)
+            <input maxLength={40} value={note} onChange={e => setNote(e.target.value)} placeholder="Your message" />
+          </label>
+        </div>
+        {!valid && <p id="amount-error" role="alert">Enter ₹10 to ₹10,000 in whole rupees.</p>}
+        <div className="actions">
+          {valid ? (
+            <GlassButton size="lg" asChild material="tinted" className="primary" icon={<Coffee />} iconPosition="start">
+              <a href={uri}><span>Pay ₹{amount} via UPI</span></a>
+            </GlassButton>
+          ) : <GlassButton size="lg" disabled>Pay via UPI</GlassButton>}
+          <button disabled={!valid} className="quiet-link" onClick={() => copy(uri, "UPI link copied")}><Copy size={15} /> Copy link</button>
+        </div>
       </div>
-      <div className="fields">
-        <label>Amount (₹)
-          <input inputMode="numeric" value={input} onChange={e => setInput(e.target.value)}
-            aria-invalid={!valid} aria-describedby={valid ? undefined : "amount-error"} />
-        </label>
-        <label>Note (optional)
-          <input maxLength={40} value={note} onChange={e => setNote(e.target.value)} placeholder="Your message" />
-        </label>
-      </div>
-      {!valid && <p id="amount-error" role="alert">Enter ₹10 to ₹10,000 in whole rupees.</p>}
-      <div className="actions">
+      <div className="scanner">
+        <p>{valid ? `Scan to pay ₹${amount}` : "Scan with a UPI app"}</p>
         {valid ? (
-          <GlassButton size="lg" asChild material="tinted" className="primary" icon={<Coffee />} iconPosition="start">
-            <a href={uri}>Pay ₹{amount} via UPI</a>
-          </GlassButton>
-        ) : <GlassButton size="lg" disabled>Pay via UPI</GlassButton>}
-        <GlassDialog>
-          <GlassDialogTrigger size="lg" disabled={!valid} icon={<QrCode />} iconPosition="start">Show QR</GlassDialogTrigger>
-          <GlassDialogContent>
-            <GlassDialogTitle>₹{amount} to {support.payeeName}</GlassDialogTitle>
-            <GlassDialogDescription>Scan with any UPI app and check the recipient before paying.</GlassDialogDescription>
-            <div className="min-h-0 overflow-y-auto">
-              <QRCodeCanvas ref={canvas} value={uri} level="M" marginSize={5} size={960} title="Meowsic UPI payment"
-                style={{width:"100%",height:"auto",borderRadius:18}} />
-              <div className="mt-3 flex flex-wrap justify-center gap-3">
-                <button className="quiet-link" onClick={() => copy(uri, "UPI link copied")}><Copy size={16} /> Copy UPI link</button>
-                <button className="quiet-link" onClick={saveQR}><Download size={16} /> Save QR</button>
+          <GlassDialog>
+            <GlassDialogTrigger asChild>
+              <button className="qr" aria-label="Expand UPI QR code">
+                <QRCodeCanvas ref={canvas} value={uri} level="M" marginSize={5} size={512} title="Meowsic UPI payment"
+                  style={{width:"100%",height:"auto"}} />
+                <Expand size={15} aria-hidden />
+              </button>
+            </GlassDialogTrigger>
+            <GlassDialogContent>
+              <GlassDialogTitle>₹{amount} to {support.payeeName}</GlassDialogTitle>
+              <GlassDialogDescription>Scan with any UPI app and check the recipient before paying.</GlassDialogDescription>
+              <div className="min-h-0 overflow-y-auto">
+                <QRCodeCanvas value={uri} level="M" marginSize={5} size={960} title="Expanded UPI code"
+                  style={{width:"100%",height:"auto",borderRadius:18}} />
               </div>
-            </div>
-            <GlassDialogFooter><GlassDialogClose>Close</GlassDialogClose></GlassDialogFooter>
-          </GlassDialogContent>
-        </GlassDialog>
+              <GlassDialogFooter>
+                <GlassDialogClose>Close</GlassDialogClose>
+                <GlassDialogClose variant="solid" onClick={saveQR}><Download size={16} /> Save QR</GlassDialogClose>
+              </GlassDialogFooter>
+            </GlassDialogContent>
+          </GlassDialog>
+        ) : <div className="qr empty"><QrCode size={38} /></div>}
+        <p>{support.payeeName}</p>
+        <button className="quiet-link payee" aria-label="Copy UPI ID" onClick={() => copy(support.upiId, "UPI ID copied")}>
+          <Copy size={14} /> {support.upiId}
+        </button>
       </div>
-      <button className="quiet-link payee" onClick={() => copy(support.upiId, "UPI ID copied")}>
-        <Copy size={14} /> {support.upiId}
-      </button>
-    </section>
-  );
-}
-
-export default function UpiCheckoutCard() {
-  return (
-    <>
-      {configured ? <Checkout /> : (
-        <>
-          <p className="availability">UPI is unavailable right now. You can still help by sharing Meowsic.</p>
-          <OtherWays />
-        </>
-      )}
       {support.internationalSupportUrl && (
-        <a className="quiet-link" href={support.internationalSupportUrl}>Support by card <ArrowUpRight size={15} /></a>
+        <a className="quiet-link" href={support.internationalSupportUrl}>Support by card ↗</a>
       )}
-    </>
+    </section>
   );
 }

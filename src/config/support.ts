@@ -2,8 +2,7 @@ export const SUPPORT_CONFIG = {
   creatorName: "Surya Siddharth - DEV",
   website: "https://meowsicx.vercel.app",
   appName: "Meowsic",
-  // TODO: Replace with your active UPI ID (recommended: use a secondary/merchant UPI ID for public links)
-  upiId: "hesoyam",
+  upiId: "surya.siddharth.ps.22.2@okhdfcbank",
   payeeName: "Surya Siddharth",
   currency: "INR",
   // Optional: Add a Buy Me a Coffee or GitHub Sponsors URL later to auto-enable an international card option
