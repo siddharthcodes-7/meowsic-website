@@ -28,11 +28,15 @@ export const metadata: Metadata = {
   creator: "Surya Siddharth - DEV",
   icons: {
     icon: [
-      { url: "/favicon-512.png", sizes: "512x512", type: "image/png" },
-      { url: "/meowsic-logo.png", type: "image/png" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png?v=2", sizes: "16x16", type: "image/png" },
+      { url: "/icon-512.png?v=2", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/favicon-512.png",
+    shortcut: ["/favicon.ico?v=2"],
+    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
+  manifest: "/site.webmanifest",
   alternates: { canonical: "/" },
   openGraph: {
     url: "/",
