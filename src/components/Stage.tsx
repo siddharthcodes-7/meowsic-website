@@ -12,7 +12,7 @@ export const repository = "https://github.com/siddharthcodes-7/meowsic";
 export default function Stage({ children, coffee = false }: { children: ReactNode; coffee?: boolean }) {
   const [paused, setPaused] = useState(false);
   return (
-    <div className={coffee ? "stage support" : "stage"}>
+    <div className={coffee ? "stage support" : "stage"} data-paused={paused || undefined}>
       <header className="edge">
         <Link href="/" className="brand">
           <Image src="/meowsic-logo.png" width={41} height={41} priority alt="" />

@@ -5,9 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   BatteryFull, BellOff, Check, ChevronDown, CircleCheck, CirclePlus, FastForward, Home,
   List, MessageSquareQuote, Music2, Pause, Play, Repeat, Rewind, Search, Shuffle, Signal,
-  Smartphone, Star, Volume1, Volume2, VolumeX, Wifi, X,
+  Star, Volume1, Volume2, VolumeX, Wifi,
 } from "lucide-react";
-import { GlassButton } from "./liquid-glass";
 import "./phone.css";
 
 const tracks = [
@@ -54,7 +53,7 @@ function Slider({ label, value, max, onChange }: {
   );
 }
 
-function Phone() {
+export default function PhonePreview() {
   const audio = useRef<HTMLAudioElement>(null);
   const [index, setIndex] = useState(0);
   const [screen, setScreen] = useState("Now playing");
@@ -134,8 +133,8 @@ function Phone() {
   );
 
   return (
-    <div className="handset">
-      <audio ref={audio} src={`/${tracks[0].sample}.mp3`} preload="metadata" loop={repeating}
+    <section className="handset" aria-label="Interactive Meowsic preview">
+      <audio ref={audio} src={`/${tracks[0].sample}.mp3`} preload="none" loop={repeating}
         onTimeUpdate={e => setElapsed(e.currentTarget.currentTime)}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onEnded={() => { if (index !== queue[queue.length - 1]) void skip(1); }} />
@@ -244,24 +243,6 @@ function Phone() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-export default function PhonePreview() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <GlassButton size="lg" icon={<Smartphone />} iconPosition="start" aria-haspopup="dialog"
-        onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
-        See the app
-      </GlassButton>
-      <dialog ref={dialog} className="app-demo" aria-label="Interactive Meowsic preview" onClose={() => setOpen(false)}
-        onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
-        {open && <Phone />}
-        <button className="exit-demo" aria-label="Close preview" onClick={() => dialog.current?.close()}><X size={19} /></button>
-      </dialog>
-    </>
+    </section>
   );
 }

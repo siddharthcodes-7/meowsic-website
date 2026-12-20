@@ -21,7 +21,6 @@ export default function HomeClient({ initialVersion }: { initialVersion: Version
         <GlassButton asChild size="lg" material="tinted" className="primary" icon={<Download />} iconPosition="start">
           <a href={href} download="Meowsic-release.apk" rel="noopener noreferrer">Download for Android</a>
         </GlassButton>
-        <PhonePreview />
       </div>
       <div className="release">
         <span>v{version.versionName}</span><span aria-hidden>·</span>
@@ -47,6 +46,7 @@ export default function HomeClient({ initialVersion }: { initialVersion: Version
           </GlassDialogContent>
         </GlassDialog>
       </div>
+      <PhonePreview />
     </Stage>
   );
 }
