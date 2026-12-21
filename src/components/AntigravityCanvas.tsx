@@ -32,10 +32,9 @@ function sampleMark(coffee: boolean) {
   return points;
 }
 
-export default function AntigravityCanvas({ coffee, paused }: { coffee: boolean; paused: boolean }) {
+export default function AntigravityCanvas({ coffee }: { coffee: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const mark = useRef<HTMLDivElement>(null);
-  const toggle = useRef<((pause: boolean) => void) | null>(null);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -47,46 +46,67 @@ export default function AntigravityCanvas({ coffee, paused }: { coffee: boolean;
     const points = sampleMark(coffee);
     let width = 0, height = 0, size = 0, cy = 0;
     let frame = 0, last = 0;
-    let start = performance.now(), stoppedAt = 0;
+    const start = performance.now();
     let mx = -1000, my = -1000;
-    const dust = Array.from({ length: 1800 }, () => ({
-      dx: 0, dy: 0, seed: Math.random(), offset: Math.random() * 6.28,
+    let colors: CanvasGradient;
+    const dust = Array.from({ length: 1400 }, () => ({
+      dx: 0, dy: 0, seed: Math.random(), phase: Math.random() * 2 * Math.PI,
     }));
 
     function draw(now: number) {
       const still = reduced.matches;
-      const t = still ? 0 : ((stoppedAt || now) - start) / 1000;
+      const t = still ? 0 : (now - start) / 1000;
       const cx = width / 2;
+      const pointerY = my + window.scrollY;
       const y0 = cy + 4 * Math.sin(t * 1.3);
       const str = still ? 0 : Math.max(0, 1 - t / 1.15) ** 4;
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = "#a8cfff";
+      ctx.strokeStyle = colors;
 
-      // A pointer pulls the outer field into a loose spiral. Keep the reading area quiet.
-      const spacing = Math.max(width < 700 ? 23 : 30, Math.sqrt(width * height / 1650));
-      const cols = Math.ceil(width / spacing);
-      const n = Math.min(dust.length, cols * Math.ceil(height / spacing));
+      // Bend a loose grid around the headline. The outer edge of the wave has the longest strokes.
+      const compact = width < 720;
+      const spacing = Math.max(compact ? 26 : 39, Math.sqrt(width * height / 1050));
+      const cols = Math.ceil(width / spacing) + 2;
+      const n = Math.min(dust.length, cols * (Math.ceil(height / spacing) + 2));
+      const fieldX = cx + width * .045 * Math.sin(t * .48);
+      const fieldY = Math.min(height * .52, cy + size) + height * .035 * Math.sin(t * .63);
+      const rx = width * (compact ? .46 : .335);
+      const ry = Math.min(height * .54, rx * 1.35);
+      const radius = Math.min(310, width * .42);
       for (let i = 0; i < n; i++) {
         const d = dust[i];
         const row = Math.floor(i / cols);
         const col = i % cols;
-        const x = (col + .5) * spacing + Math.cos(t * .25 + row * .18) * 24 + d.seed * 6;
-        const y = (row + .5) * spacing + Math.sin(t * .33 + col * .16) * 32 + Math.sin(d.offset) * 4;
-        const dx = x - mx, dy = y - my;
-        const pull = still ? 0 : Math.max(0, 1 - Math.hypot(dx, dy) / Math.min(320, width * .5)) ** 2;
-        const angle = Math.atan2(dy, dx) + 1.05;
-        d.dx += (Math.cos(angle) * 100 * pull - d.dx) * .12;
-        d.dy += (Math.sin(angle) * 100 * pull - d.dy) * .12;
-        const px = x + d.dx, py = y + d.dy;
-        const wave = Math.sin((x - cx) / width * 7 + t * .28) * height * .16;
-        const band = Math.exp(-(((y - cy - wave) / (height * .19)) ** 2));
-        const edge = Math.min(1, Math.hypot((x - cx) / (.45 * width), (y - cy) / (.42 * height)));
-        ctx.globalAlpha = Math.min(.95, (.06 + band * .45) * (.26 + d.seed * .74) * edge + pull);
+        const x = (col - .5 + .48 * Math.sin(row * .34 + t * .5) + .22 * d.seed) * spacing;
+        const y = (row - .5 + .58 * Math.cos(col * .31 - t * .4) + .14 * Math.sin(d.phase)) * spacing;
+        const u = (x - fieldX) / rx, v = (y - fieldY) / ry;
+        const angle = Math.atan2(v, u);
+        const wave = .10 * Math.sin(3 * angle - t * .6) + .055 * Math.sin(5 * angle + t * .45);
+        const distance = Math.hypot(u, v) + wave;
+        const band = Math.exp(-(((distance - .92) / .35) ** 2));
+        const swell = .22 * Math.exp(-(((distance - .62) / .46) ** 2));
+        const bx = x + (x - fieldX) * swell, by = y + (y - fieldY) * swell;
+
+        // Push nearby strokes out and sideways, then ease them back into the moving field.
+        const dx = bx - mx, dy = by - pointerY;
+        const push = still ? 0 : Math.max(0, 1 - Math.hypot(dx, dy) / radius) ** 2;
+        const turn = Math.atan2(dy, dx) + .52;
+        d.dx += (Math.cos(turn) * radius * .38 * push - d.dx) * .14;
+        d.dy += (Math.sin(turn) * radius * .38 * push - d.dy) * .14;
+        const px = bx + d.dx, py = by + d.dy;
+        const strength = Math.min(1, band * (.48 + .52 * d.seed) + 1.5 * push);
+        const length = (compact ? 3.2 : 5.4) * strength;
+        const direction = angle + wave + .14 * Math.sin(t + d.phase);
+        // Leave the dotted logo and checkout legible even when a pointer brightens the field.
+        const logoGap = Math.max(0, Math.hypot(px - cx, py - y0) / size - .5);
+        const fade = Math.min(1, logoGap * 4, Math.abs(px - cx) / rx + Math.abs(py - fieldY) / ry);
+        ctx.globalAlpha = (.14 + .82 * strength) * fade * (coffee && py > cy + size ? .14 : 1);
+        ctx.lineWidth = .65 + (compact ? 1.65 : 2.45) * strength;
         ctx.beginPath();
         ctx.moveTo(px, py);
-        ctx.lineTo(px + 2 * d.seed * band + d.dx * .12, py - band * d.seed + d.dy * .12);
+        ctx.lineTo(px + Math.cos(direction) * length + d.dx * .075,
+          py + Math.sin(direction) * length + d.dy * .075);
         ctx.stroke();
       }
 
@@ -94,7 +114,7 @@ export default function AntigravityCanvas({ coffee, paused }: { coffee: boolean;
       const reach = size * .48;
       for (const p of points) {
         const x = cx + p.x * size, y = y0 + p.y * size;
-        const dx = x - mx, dy = y - my;
+        const dx = x - mx, dy = y - pointerY;
         const force = still ? 0 : Math.max(0, 1 - Math.hypot(dx, dy) / reach) ** 2;
         if (force) {
           const a = Math.atan2(dy, dx) + p.seed * 2.4 - .8;
@@ -122,6 +142,10 @@ export default function AntigravityCanvas({ coffee, paused }: { coffee: boolean;
     function refresh() {
       cancelAnimationFrame(frame);
       if (document.hidden) return;
+      if (reduced.matches) {
+        for (const p of points) p.dx = p.dy = 0;
+        for (const d of dust) d.dx = d.dy = 0;
+      }
       const box = canvas.getBoundingClientRect();
       const icon = anchor.getBoundingClientRect();
       width = box.width;
@@ -132,22 +156,17 @@ export default function AntigravityCanvas({ coffee, paused }: { coffee: boolean;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      colors = ctx.createLinearGradient(width * .19, height * .9, width * .81, height * .1);
+      colors.addColorStop(0, "#50dfef");
+      colors.addColorStop(.38, "#589cff");
+      colors.addColorStop(.7, "#a387ff");
+      colors.addColorStop(1, "#638cff");
       draw(performance.now());
-      if (!stoppedAt && !reduced.matches) frame = requestAnimationFrame(tick);
+      if (!reduced.matches) frame = requestAnimationFrame(tick);
     }
-    toggle.current = paused => {
-      if (paused) {
-        stoppedAt = performance.now();
-        cancelAnimationFrame(frame);
-      } else if (stoppedAt) {
-        start += performance.now() - stoppedAt;
-        stoppedAt = 0;
-        refresh();
-      }
-    };
     function move(event: PointerEvent) {
       mx = event.clientX;
-      my = event.clientY + window.scrollY;
+      my = event.clientY;
     }
     function leave() { mx = my = -1000; }
     function end(event: PointerEvent) { if (event.pointerType !== "mouse") leave(); }
@@ -176,8 +195,6 @@ export default function AntigravityCanvas({ coffee, paused }: { coffee: boolean;
       reduced.removeEventListener("change", refresh);
     };
   }, [coffee]);
-
-  useEffect(() => { toggle.current?.(paused); }, [paused]);
 
   return (
     <>

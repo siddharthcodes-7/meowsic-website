@@ -15,7 +15,7 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .stage:not([data-paused]) .handset {
+    .handset {
       transform-origin: center top;
       animation: reveal-phone linear both;
       animation-timeline: view();

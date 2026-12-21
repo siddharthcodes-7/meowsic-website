@@ -80,8 +80,6 @@ nav .quiet-link { color: #d9deea; font-size: .9rem; }
 .primary { color: #070e1b; background-color: var(--frost); }
 .release { gap: .7rem; color: var(--muted); font-size: .81rem; margin-top: .7rem; }
 footer.edge { color: var(--muted); font-size: .79rem; padding-block: 1.2rem; }
-.motion-button { width: 44px; border: 1px solid #ffffff24; border-radius: 50%; }
-.motion-button:hover { background: #ffffff0d; }
 .mobile-source { display: none; }
 .stage [role="dialog"] { max-width: calc(100vw - 32px); }
 .guide { text-align: left; }
@@ -174,7 +172,4 @@ footer.edge { color: var(--muted); font-size: .79rem; padding-block: 1.2rem; }
   .emblem, .support .emblem { width: 104px; margin-bottom: 1rem; }
   .intro, .actions { margin-top: 1rem; }
   .edge, footer.edge { padding-block: .65rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion-button { display: none; }
 }
